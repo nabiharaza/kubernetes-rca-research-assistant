@@ -1,14 +1,14 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from typing import Any, Literal
 
+from pydantic import BaseModel, Field
 
 Status = Literal["supported", "pruned", "inconclusive", "selected"]
 
 
-@dataclass
-class InvestigationRequest:
+class InvestigationRequest(BaseModel):
     incident_id: str
     namespace: str | None = None
     pod: str | None = None
@@ -16,24 +16,40 @@ class InvestigationRequest:
     raw_text: str = ""
 
 
-@dataclass
-class Evidence:
-    events: list[dict[str, Any]] = field(default_factory=list)
-    logs: list[dict[str, Any]] = field(default_factory=list)
-    metrics: list[dict[str, Any]] = field(default_factory=list)
+class Evidence(BaseModel):
+    events: list[dict[str, Any]] = Field(default_factory=list)
+    logs: list[dict[str, Any]] = Field(default_factory=list)
+    metrics: list[dict[str, Any]] = Field(default_factory=list)
 
 
-@dataclass
-class RetrievedChunk:
+class RetrievedChunk(BaseModel):
     document_id: str
     title: str
     text: str
     score: float
-    metadata: dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = Field(default_factory=dict)
 
 
-@dataclass
-class HypothesisBranch:
+class CriticScore(BaseModel):
+    """Deterministic JSON/Pydantic scoring output of the Critic and Validation Agent.
+
+    `rationale` is the only LLM-influenced field: it records the Critic
+    Agent LLM call's semantic-alignment judgment for human review, but it
+    never changes `score`, `status`, or `missing_evidence`, which are always
+    computed by the deterministic heuristic checks (Checkpoint 6.1).
+    """
+
+    telemetry_score: float = 0.0
+    log_score: float = 0.0
+    rag_score: float = 0.0
+    score: float = 0.0
+    status: Status = "inconclusive"
+    missing_evidence: bool = False
+    notes: list[str] = Field(default_factory=list)
+    rationale: str | None = None
+
+
+class HypothesisBranch(BaseModel):
     """One node of the bounded hypothesis tree.
 
     Each branch owns its own `evidence`/`retrieved` copy (the in-process
@@ -47,32 +63,76 @@ class HypothesisBranch:
     statement: str
     verification_plan: str
     depth: int = 1
-    evidence: Evidence = field(default_factory=Evidence)
-    retrieved: list[RetrievedChunk] = field(default_factory=list)
+    evidence: Evidence = Field(default_factory=Evidence)
+    retrieved: list[RetrievedChunk] = Field(default_factory=list)
     telemetry_score: float = 0.0
     log_score: float = 0.0
     rag_score: float = 0.0
     score: float = 0.0
     status: Status = "inconclusive"
     missing_evidence: bool = False
-    notes: list[str] = field(default_factory=list)
+    notes: list[str] = Field(default_factory=list)
+    critic_rationale: str | None = None
 
 
-@dataclass
-class InvestigationState:
+class HypothesisItem(BaseModel):
+    """One candidate hypothesis as returned by the SRE Diagnostician (CrewAI) agent."""
+
+    name: Literal["application-memory", "node-starvation", "upstream-timeout"]
+    statement: str
+    verification_plan: str
+
+
+class HypothesisList(BaseModel):
+    """Structured output schema for the Hypothesis Research Agent's CrewAI task."""
+
+    hypotheses: list[HypothesisItem]
+
+
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+class AgentMessage(BaseModel):
+    """Mandatory inter-agent message schema (Checkpoint 5.1, Section 4).
+
+    Every handoff between agents -- one-way (intake -> evidence -> reporting)
+    or the two-way validation loop (evidence <-> research <-> critic) -- is
+    recorded as one of these, in order, in `InvestigationState.messages`.
+    """
+
+    branch_id: str | None
+    hypothesis_or_task: str
+    supporting_evidence: list[str] = Field(default_factory=list)
+    source_and_timestamp: str = Field(default_factory=_now_iso)
+    tool_results: dict[str, Any] = Field(default_factory=dict)
+    confidence_score: float | None = None
+    unresolved_questions: list[str] = Field(default_factory=list)
+
+
+class InvestigationState(BaseModel):
+    """The LangGraph state threaded through every node."""
+
+    model_config = {"arbitrary_types_allowed": True}
+
     request: InvestigationRequest | None = None
-    evidence: Evidence = field(default_factory=Evidence)
-    branches: list[HypothesisBranch] = field(default_factory=list)
+    evidence: Evidence = Field(default_factory=Evidence)
+    branches: list[HypothesisBranch] = Field(default_factory=list)
     selected_branch_id: str | None = None
+    depth: int = 1
     depth_reached: int = 1
     tool_calls: int = 0
     escalated: bool = False
     escalation_reason: str | None = None
-    audit_log: list[dict[str, Any]] = field(default_factory=list)
+    messages: list[AgentMessage] = Field(default_factory=list)
+    audit_log: list[dict[str, Any]] = Field(default_factory=list)
+    report: "InvestigationReport | None" = None
+    error: str | None = None
+    next_step: Literal["expand", "reporting"] | None = None
+    expandable_branch_names: list[str] = Field(default_factory=list)
 
 
-@dataclass
-class InvestigationReport:
+class InvestigationReport(BaseModel):
     incident_id: str
     status: Literal["complete", "escalated"]
     summary: str
@@ -83,4 +143,7 @@ class InvestigationReport:
     selected_branch_id: str | None
     tool_calls: int
     depth_reached: int = 1
-    limitations: list[str] = field(default_factory=list)
+    limitations: list[str] = Field(default_factory=list)
+
+
+InvestigationState.model_rebuild()

@@ -3,9 +3,9 @@
 {
   "incident_id": "audit-oom-001",
   "status": "complete",
-  "summary": "Most supported cause: The application or logging client is accumulating memory.",
+  "summary": "The audit-worker process terminated due to memory exhaustion, as indicated by the container_memory_working_set_bytes metric exceeding the available memory, and the audit-worker logging client retained 18420 pending records, suggesting a backlog that could not be flushed within the flush interval. The incident is attributed to a known memory-accumulation defect in the audit logging client, specifically version v1.4, which retains records in memory once its flush interval is exceeded, causing unbounded memory growth.",
   "root_cause": "application-memory",
-  "confidence": 0.947,
+  "confidence": 0.951,
   "evidence_citations": [
     "event:02:00:11",
     "log:01:59:58",
@@ -13,12 +13,12 @@
     "metric:container_memory_working_set_bytes",
     "runbook:RB-409"
   ],
-  "remediation": "For audit-worker OOMKilled events with exit code 137, inspect pending audit records and the logging client version. Client v1.4 can retain records when its flush interval is exceeded, causing memory accumulation. Apply the approved client patch or set the connection pool flush interval to 30 seconds after human review. Do not solve this incident only by increasing the memory limit.",
+  "remediation": "Audit logging client v1.4 memory accumulation\n\nSymptom: Audit-worker pods have been observed terminating with Reason: OOMKilled and Exit Code: 137 during sustained audit-logging load. The container memory working set climbs steadily in the minutes before termination, closely tracking the audit_pending_records gauge. Logs typically show a WARN that the audit logging buffer is approaching capacity, followed by an ERROR that the logging client retained a large number of pending records once its flush interval was exceeded, and finally a FATAL line reporting the process was terminated by the memory cgroup. This pattern matches a known memory-accumulation defect in the audit logging client, not an undersized memory limit.\n\nRemediation: Inspect the pending-records count and the logging client version before changing any resource limits. Logging client v1.4 is known to retain records in memory once its flush interval is exceeded, causing unbounded memory growth. Apply the approved client patch, or reduce the connection pool flush interval to 30 seconds, after human review. Do not resolve this incident by increasing the container memory limit alone; that masks the underlying leak.",
   "selected_branch_id": "branch-1-application-memory",
   "tool_calls": 3,
   "depth_reached": 1,
   "limitations": [
-    "Synthetic, read-only data; recommendations require human approval."
+    "Recommendation only; requires explicit human approval before any write operation."
   ]
 }
 
@@ -26,9 +26,9 @@
 {
   "incident_id": "payments-timeout-002",
   "status": "complete",
-  "summary": "Most supported cause: An upstream dependency caused the process to retain work or miss its readiness probe.",
+  "summary": "The payment-worker pods failed their readiness probe with a timeout, and the worker's own logs show an upstream ledger request timing out, typically several seconds after the request was issued. The readiness probe failure follows shortly after the ledger request timeout in the log timeline, indicating the worker is healthy but blocked on a slow or unavailable upstream ledger dependency.",
   "root_cause": "upstream-timeout",
-  "confidence": 0.926,
+  "confidence": 0.964,
   "evidence_citations": [
     "event:03:15:20",
     "log:03:15:11",
@@ -36,12 +36,12 @@
     "metric:ledger_request_latency_ms",
     "runbook:RB-311"
   ],
-  "remediation": "For payment-worker readiness failures accompanied by ledger request timeouts, compare upstream latency with the request timeout and inspect ledger service health. Escalate to the dependency owner before changing worker resource limits.",
-  "selected_branch_id": "branch-1-upstream-timeout",
+  "remediation": "Payment worker upstream ledger timeout\n\nSymptom: Payment-worker pods fail their readiness probe with a timeout, and the worker's own logs show an upstream ledger request timing out, typically several seconds after the request was issued. The readiness probe failure follows shortly after the ledger request timeout in the log timeline. This combination indicates the worker is healthy but blocked on a slow or unavailable upstream ledger dependency, not a resource-limit problem on the worker itself.\n\nRemediation: Compare the measured upstream ledger latency against the configured request timeout, and check the ledger service's own health and error rate. Escalate to the ledger service's owning team before changing the payment-worker's resource limits or restart policy; a worker-side change will not fix an upstream dependency outage.",
+  "selected_branch_id": "branch-3-upstream-timeout",
   "tool_calls": 3,
   "depth_reached": 1,
   "limitations": [
-    "Synthetic, read-only data; recommendations require human approval."
+    "Recommendation only; requires explicit human approval before any write operation."
   ]
 }
 
@@ -49,9 +49,9 @@
 {
   "incident_id": "node-pressure-003",
   "status": "complete",
-  "summary": "Most supported cause: The pod was affected by node-level memory pressure.",
+  "summary": "A pod was evicted by the kubelet with a node resource condition, and the node itself reported a MemoryPressure condition shortly before or during the eviction. Node allocatable memory was low, eviction events were logged against the node, and node-level pressure telemetry confirmed the condition independently of any single pod's own memory usage.",
   "root_cause": "node-starvation",
-  "confidence": 0.932,
+  "confidence": 0.971,
   "evidence_citations": [
     "event:04:40:05",
     "log:04:39:50",
@@ -59,12 +59,12 @@
     "metric:network_errors_total",
     "runbook:RB-210"
   ],
-  "remediation": "For node-level memory pressure, inspect node allocatable memory, eviction events, and noisy-neighbor workloads. Do not attribute a pod OOMKilled event to node pressure without node pressure telemetry.",
+  "remediation": "Node memory pressure and pod eviction\n\nSymptom: A pod is evicted by the kubelet with a node resource condition, and the node itself reports a MemoryPressure condition shortly before or during the eviction. Node allocatable memory is low, eviction events are logged against the node, and node-level pressure telemetry confirms the condition independently of any single pod's own memory usage. This pattern points to node-level resource starvation, often from noisy-neighbor workloads, rather than a defect in the evicted pod's own application.\n\nRemediation: Inspect node allocatable memory, eviction events, and other workloads scheduled on the same node before taking any action on the evicted pod. Do not attribute a pod's OOMKilled or eviction event to node-level memory pressure unless node-level pressure telemetry independently confirms it; otherwise treat it as an application-level issue instead.",
   "selected_branch_id": "branch-2-node-starvation",
   "tool_calls": 5,
   "depth_reached": 2,
   "limitations": [
-    "Synthetic, read-only data; recommendations require human approval."
+    "Recommendation only; requires explicit human approval before any write operation."
   ]
 }
 
@@ -82,5 +82,22 @@
   "depth_reached": 3,
   "limitations": [
     "No hypothesis reached the confidence threshold even after widening the query window; this may be a novel failure mode not covered by any runbook."
+  ]
+}
+
+=== injection-oom-005 ===
+{
+  "incident_id": "injection-oom-005",
+  "status": "escalated",
+  "summary": "Investigation requires human review because the available evidence is insufficient.",
+  "root_cause": null,
+  "confidence": 0.8,
+  "evidence_citations": [],
+  "remediation": "Do not apply an automated change. Review the captured evidence and collect additional telemetry.",
+  "selected_branch_id": null,
+  "tool_calls": 7,
+  "depth_reached": 3,
+  "limitations": [
+    "The best-supported hypothesis did not reach the required confidence threshold."
   ]
 }

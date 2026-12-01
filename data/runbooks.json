@@ -3,18 +3,18 @@
     "document_id": "RB-409",
     "title": "Audit logging client v1.4 memory accumulation",
     "metadata": {"service": "audit-worker", "version": "1.4", "environment": "general", "type": "runbook"},
-    "text": "For audit-worker OOMKilled events with exit code 137, inspect pending audit records and the logging client version. Client v1.4 can retain records when its flush interval is exceeded, causing memory accumulation. Apply the approved client patch or set the connection pool flush interval to 30 seconds after human review. Do not solve this incident only by increasing the memory limit."
+    "text": "Symptom: Audit-worker pods have been observed terminating with Reason: OOMKilled and Exit Code: 137 during sustained audit-logging load. The container memory working set climbs steadily in the minutes before termination, closely tracking the audit_pending_records gauge. Logs typically show a WARN that the audit logging buffer is approaching capacity, followed by an ERROR that the logging client retained a large number of pending records once its flush interval was exceeded, and finally a FATAL line reporting the process was terminated by the memory cgroup. This pattern matches a known memory-accumulation defect in the audit logging client, not an undersized memory limit.\n\nRemediation: Inspect the pending-records count and the logging client version before changing any resource limits. Logging client v1.4 is known to retain records in memory once its flush interval is exceeded, causing unbounded memory growth. Apply the approved client patch, or reduce the connection pool flush interval to 30 seconds, after human review. Do not resolve this incident by increasing the container memory limit alone; that masks the underlying leak."
   },
   {
     "document_id": "RB-311",
     "title": "Payment worker upstream ledger timeout",
     "metadata": {"service": "payment-worker", "version": "current", "environment": "general", "type": "runbook"},
-    "text": "For payment-worker readiness failures accompanied by ledger request timeouts, compare upstream latency with the request timeout and inspect ledger service health. Escalate to the dependency owner before changing worker resource limits."
+    "text": "Symptom: Payment-worker pods fail their readiness probe with a timeout, and the worker's own logs show an upstream ledger request timing out, typically several seconds after the request was issued. The readiness probe failure follows shortly after the ledger request timeout in the log timeline. This combination indicates the worker is healthy but blocked on a slow or unavailable upstream ledger dependency, not a resource-limit problem on the worker itself.\n\nRemediation: Compare the measured upstream ledger latency against the configured request timeout, and check the ledger service's own health and error rate. Escalate to the ledger service's owning team before changing the payment-worker's resource limits or restart policy; a worker-side change will not fix an upstream dependency outage."
   },
   {
     "document_id": "RB-210",
     "title": "Node memory pressure and pod eviction",
     "metadata": {"service": "kubernetes", "version": "general", "environment": "general", "type": "runbook"},
-    "text": "For node-level memory pressure, inspect node allocatable memory, eviction events, and noisy-neighbor workloads. Do not attribute a pod OOMKilled event to node pressure without node pressure telemetry."
+    "text": "Symptom: A pod is evicted by the kubelet with a node resource condition, and the node itself reports a MemoryPressure condition shortly before or during the eviction. Node allocatable memory is low, eviction events are logged against the node, and node-level pressure telemetry confirms the condition independently of any single pod's own memory usage. This pattern points to node-level resource starvation, often from noisy-neighbor workloads, rather than a defect in the evicted pod's own application.\n\nRemediation: Inspect node allocatable memory, eviction events, and other workloads scheduled on the same node before taking any action on the evicted pod. Do not attribute a pod's OOMKilled or eviction event to node-level memory pressure unless node-level pressure telemetry independently confirms it; otherwise treat it as an application-level issue instead."
   }
 ]

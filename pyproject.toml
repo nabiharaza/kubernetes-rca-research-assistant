@@ -4,14 +4,23 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kubernetes-rca-research-assistant"
-version = "0.1.0"
-description = "Synthetic multi-agent Kubernetes root-cause analysis capstone prototype"
+version = "0.2.0"
+description = "Multi-agent Kubernetes root-cause analysis capstone: CrewAI agents, LangGraph orchestration, Chroma RAG"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = [
+    "crewai>=1.15",
+    "langgraph>=1.2",
+    "langchain-core>=1.8",
+    "langchain-text-splitters>=1.2",
+    "chromadb>=1.5",
+    "sentence-transformers>=6.3",
+    "tiktoken>=0.14",
+    "pydantic>=2.11,<2.13",
+]
 
 [project.optional-dependencies]
-# Only needed if you set RCA_LLM_PROVIDER to use a real model. The default
-# ("none") runs fully offline with zero dependencies.
+# Swap the local Ollama model in llm_provider.py for a hosted one by setting
+# RCA_LLM_PROVIDER and the matching API key -- no code changes needed.
 anthropic = ["anthropic>=0.40"]
 openai = ["openai>=1.50"]
 

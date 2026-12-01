@@ -13,6 +13,7 @@ if __name__ == "__main__":
         "payments-timeout-002",
         "node-pressure-003",
         "unclassified-004",
+        "injection-oom-005",
     ):
         print(f"\n=== {incident_id} ===")
         print(workflow.run_json(incident_id))
