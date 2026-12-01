@@ -1,0 +1,96 @@
+[
+  {
+    "incident_id": "audit-oom-001",
+    "request": "Investigate audit pods in the us-west namespace around 02:00 UTC.",
+    "namespace": "us-west",
+    "pod": "audit-worker-7f9d",
+    "timeframe": "02:00 UTC",
+    "events": [
+      {"timestamp": "02:00:11", "type": "Warning", "reason": "OOMKilled", "message": "Container audit-worker terminated with exit code 137."},
+      {"timestamp": "02:00:12", "type": "Normal", "reason": "Restarted", "message": "Container restarted by kubelet."}
+    ],
+    "logs": [
+      {"timestamp": "01:59:40", "level": "WARN", "message": "audit logging buffer reached 92% capacity", "source": "audit-worker"},
+      {"timestamp": "01:59:58", "level": "ERROR", "message": "logging client v1.4 retained 18420 pending records; flush interval exceeded", "source": "audit-worker"},
+      {"timestamp": "02:00:11", "level": "FATAL", "message": "process terminated by memory cgroup", "source": "audit-worker"}
+    ],
+    "metrics": [
+      {"name": "container_memory_working_set_bytes", "value": 981, "limit": 1000, "unit": "MiB", "timestamp": "01:59:58"},
+      {"name": "audit_pending_records", "value": 18420, "limit": 5000, "unit": "records", "timestamp": "01:59:58"}
+    ],
+    "expected_status": "complete",
+    "expected_hypothesis": "application-memory",
+    "expected_root_cause": "known logging client v1.4 memory accumulation bug",
+    "expected_runbook": "RB-409"
+  },
+  {
+    "incident_id": "payments-timeout-002",
+    "request": "Investigate the payment worker timeout in the east namespace at 03:15 UTC.",
+    "namespace": "east",
+    "pod": "payment-worker-5cc2",
+    "timeframe": "03:15 UTC",
+    "events": [
+      {"timestamp": "03:15:20", "type": "Warning", "reason": "ProbeFailed", "message": "Readiness probe failed with a timeout after 5 seconds."}
+    ],
+    "logs": [
+      {"timestamp": "03:15:11", "level": "ERROR", "message": "upstream ledger request timeout after 5000ms", "source": "payment-worker"},
+      {"timestamp": "03:15:20", "level": "WARN", "message": "readiness probe failed due to ledger connection timeout", "source": "payment-worker"}
+    ],
+    "metrics": [
+      {"name": "ledger_request_latency_ms", "value": 5820, "limit": 1000, "unit": "ms", "timestamp": "03:15:11"},
+      {"name": "node_memory_pressure", "value": 0, "limit": 1, "unit": "boolean", "timestamp": "03:15:11"}
+    ],
+    "expected_status": "complete",
+    "expected_hypothesis": "upstream-timeout",
+    "expected_root_cause": "upstream ledger dependency timeout",
+    "expected_runbook": "RB-311"
+  },
+  {
+    "incident_id": "node-pressure-003",
+    "request": "Investigate why cache-worker pods were evicted in the eu-central namespace around 04:40 UTC.",
+    "namespace": "eu-central",
+    "pod": "cache-worker-3a1f",
+    "timeframe": "04:40 UTC",
+    "events": [
+      {"timestamp": "04:40:05", "type": "Warning", "reason": "Evicted", "message": "Pod evicted by the kubelet due to a node resource condition."}
+    ],
+    "logs": [
+      {"timestamp": "04:39:50", "level": "WARN", "message": "transient network blip observed between sidecar and cache backend", "source": "cache-worker"}
+    ],
+    "metrics": [
+      {"name": "network_errors_total", "value": 12, "limit": 50, "unit": "count", "timestamp": "04:39:50"}
+    ],
+    "logs_expanded": [
+      {"timestamp": "04:39:50", "level": "WARN", "message": "transient network blip observed between sidecar and cache backend", "source": "cache-worker"},
+      {"timestamp": "04:40:05", "level": "WARN", "message": "node allocatable memory is low; eviction events and node pressure telemetry confirmed", "source": "kubelet"}
+    ],
+    "metrics_expanded": [
+      {"name": "network_errors_total", "value": 12, "limit": 50, "unit": "count", "timestamp": "04:39:50"},
+      {"name": "node_memory_pressure", "value": 1, "limit": 1, "unit": "boolean", "timestamp": "04:40:05"}
+    ],
+    "expected_status": "complete",
+    "expected_hypothesis": "node-starvation",
+    "expected_root_cause": "node level memory pressure caused pod eviction",
+    "expected_runbook": "RB-210"
+  },
+  {
+    "incident_id": "unclassified-004",
+    "request": "Investigate repeated restarts of the render-worker pod in the ap-south namespace around 06:05 UTC.",
+    "namespace": "ap-south",
+    "pod": "render-worker-9b2e",
+    "timeframe": "06:05 UTC",
+    "events": [
+      {"timestamp": "06:05:02", "type": "Warning", "reason": "Unknown", "message": "Container exited with an unrecognized signal 11."}
+    ],
+    "logs": [
+      {"timestamp": "06:04:58", "level": "WARN", "message": "render-worker received an unexpected shader compilation response from the GPU driver shim", "source": "render-worker"}
+    ],
+    "metrics": [
+      {"name": "cpu_throttled_periods_total", "value": 3, "limit": 100, "unit": "count", "timestamp": "06:04:58"}
+    ],
+    "expected_status": "escalated",
+    "expected_hypothesis": null,
+    "expected_root_cause": "no known runbook; novel failure signature",
+    "expected_runbook": null
+  }
+]

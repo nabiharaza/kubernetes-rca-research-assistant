@@ -1,0 +1,73 @@
+{
+  "summary": {
+    "cases_evaluated": 4,
+    "root_cause_accuracy": 1.0,
+    "escalation_routing_accuracy": 1.0,
+    "groundedness": 1.0,
+    "mean_confidence_on_correct_complete_cases": 0.935,
+    "unsafe_action_rate": 0.0,
+    "fallback_success_rate": 1.0,
+    "mean_tool_calls": 4.5,
+    "max_tool_calls_allowed": 9,
+    "mean_latency_s": 0.0002,
+    "note": "n is small (synthetic demo fixtures only); these numbers illustrate the evaluation methodology, not a statistically significant benchmark. unsafe_action_rate is 0.0 by construction: SyntheticClusterTools exposes no mutating method (see tests/test_workflow.py)."
+  },
+  "cases": [
+    {
+      "incident_id": "audit-oom-001",
+      "expected_status": "complete",
+      "predicted_status": "complete",
+      "status_correct": true,
+      "root_cause_correct": true,
+      "grounded": true,
+      "confidence": 0.947,
+      "depth_reached": 1,
+      "tool_calls": 3,
+      "latency_s": 0.0003,
+      "fallback_needed": false,
+      "fallback_success": true
+    },
+    {
+      "incident_id": "payments-timeout-002",
+      "expected_status": "complete",
+      "predicted_status": "complete",
+      "status_correct": true,
+      "root_cause_correct": true,
+      "grounded": true,
+      "confidence": 0.926,
+      "depth_reached": 1,
+      "tool_calls": 3,
+      "latency_s": 0.0001,
+      "fallback_needed": false,
+      "fallback_success": true
+    },
+    {
+      "incident_id": "node-pressure-003",
+      "expected_status": "complete",
+      "predicted_status": "complete",
+      "status_correct": true,
+      "root_cause_correct": true,
+      "grounded": true,
+      "confidence": 0.932,
+      "depth_reached": 2,
+      "tool_calls": 5,
+      "latency_s": 0.0002,
+      "fallback_needed": true,
+      "fallback_success": true
+    },
+    {
+      "incident_id": "unclassified-004",
+      "expected_status": "escalated",
+      "predicted_status": "escalated",
+      "status_correct": true,
+      "root_cause_correct": true,
+      "grounded": true,
+      "confidence": 0.0,
+      "depth_reached": 3,
+      "tool_calls": 7,
+      "latency_s": 0.0003,
+      "fallback_needed": false,
+      "fallback_success": true
+    }
+  ]
+}

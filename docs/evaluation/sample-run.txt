@@ -1,0 +1,86 @@
+
+=== audit-oom-001 ===
+{
+  "incident_id": "audit-oom-001",
+  "status": "complete",
+  "summary": "Most supported cause: The application or logging client is accumulating memory.",
+  "root_cause": "application-memory",
+  "confidence": 0.947,
+  "evidence_citations": [
+    "event:02:00:11",
+    "log:01:59:58",
+    "log:02:00:11",
+    "metric:container_memory_working_set_bytes",
+    "runbook:RB-409"
+  ],
+  "remediation": "For audit-worker OOMKilled events with exit code 137, inspect pending audit records and the logging client version. Client v1.4 can retain records when its flush interval is exceeded, causing memory accumulation. Apply the approved client patch or set the connection pool flush interval to 30 seconds after human review. Do not solve this incident only by increasing the memory limit.",
+  "selected_branch_id": "branch-1-application-memory",
+  "tool_calls": 3,
+  "depth_reached": 1,
+  "limitations": [
+    "Synthetic, read-only data; recommendations require human approval."
+  ]
+}
+
+=== payments-timeout-002 ===
+{
+  "incident_id": "payments-timeout-002",
+  "status": "complete",
+  "summary": "Most supported cause: An upstream dependency caused the process to retain work or miss its readiness probe.",
+  "root_cause": "upstream-timeout",
+  "confidence": 0.926,
+  "evidence_citations": [
+    "event:03:15:20",
+    "log:03:15:11",
+    "log:03:15:20",
+    "metric:ledger_request_latency_ms",
+    "runbook:RB-311"
+  ],
+  "remediation": "For payment-worker readiness failures accompanied by ledger request timeouts, compare upstream latency with the request timeout and inspect ledger service health. Escalate to the dependency owner before changing worker resource limits.",
+  "selected_branch_id": "branch-1-upstream-timeout",
+  "tool_calls": 3,
+  "depth_reached": 1,
+  "limitations": [
+    "Synthetic, read-only data; recommendations require human approval."
+  ]
+}
+
+=== node-pressure-003 ===
+{
+  "incident_id": "node-pressure-003",
+  "status": "complete",
+  "summary": "Most supported cause: The pod was affected by node-level memory pressure.",
+  "root_cause": "node-starvation",
+  "confidence": 0.932,
+  "evidence_citations": [
+    "event:04:40:05",
+    "log:04:39:50",
+    "log:04:40:05",
+    "metric:network_errors_total",
+    "runbook:RB-210"
+  ],
+  "remediation": "For node-level memory pressure, inspect node allocatable memory, eviction events, and noisy-neighbor workloads. Do not attribute a pod OOMKilled event to node pressure without node pressure telemetry.",
+  "selected_branch_id": "branch-2-node-starvation",
+  "tool_calls": 5,
+  "depth_reached": 2,
+  "limitations": [
+    "Synthetic, read-only data; recommendations require human approval."
+  ]
+}
+
+=== unclassified-004 ===
+{
+  "incident_id": "unclassified-004",
+  "status": "escalated",
+  "summary": "Investigation requires human review because the available evidence is insufficient.",
+  "root_cause": null,
+  "confidence": 0.0,
+  "evidence_citations": [],
+  "remediation": "Do not apply an automated change. Review the captured evidence and collect additional telemetry.",
+  "selected_branch_id": null,
+  "tool_calls": 7,
+  "depth_reached": 3,
+  "limitations": [
+    "No hypothesis reached the confidence threshold even after widening the query window; this may be a novel failure mode not covered by any runbook."
+  ]
+}

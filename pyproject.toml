@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kubernetes-rca-research-assistant"
+version = "0.1.0"
+description = "Synthetic multi-agent Kubernetes root-cause analysis capstone prototype"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+# Only needed if you set RCA_LLM_PROVIDER to use a real model. The default
+# ("none") runs fully offline with zero dependencies.
+anthropic = ["anthropic>=0.40"]
+openai = ["openai>=1.50"]
+
+[project.scripts]
+rca-agent = "rca_agent.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

@@ -1,0 +1,20 @@
+[
+  {
+    "document_id": "RB-409",
+    "title": "Audit logging client v1.4 memory accumulation",
+    "metadata": {"service": "audit-worker", "version": "1.4", "environment": "general", "type": "runbook"},
+    "text": "For audit-worker OOMKilled events with exit code 137, inspect pending audit records and the logging client version. Client v1.4 can retain records when its flush interval is exceeded, causing memory accumulation. Apply the approved client patch or set the connection pool flush interval to 30 seconds after human review. Do not solve this incident only by increasing the memory limit."
+  },
+  {
+    "document_id": "RB-311",
+    "title": "Payment worker upstream ledger timeout",
+    "metadata": {"service": "payment-worker", "version": "current", "environment": "general", "type": "runbook"},
+    "text": "For payment-worker readiness failures accompanied by ledger request timeouts, compare upstream latency with the request timeout and inspect ledger service health. Escalate to the dependency owner before changing worker resource limits."
+  },
+  {
+    "document_id": "RB-210",
+    "title": "Node memory pressure and pod eviction",
+    "metadata": {"service": "kubernetes", "version": "general", "environment": "general", "type": "runbook"},
+    "text": "For node-level memory pressure, inspect node allocatable memory, eviction events, and noisy-neighbor workloads. Do not attribute a pod OOMKilled event to node pressure without node pressure telemetry."
+  }
+]
