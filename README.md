@@ -1,6 +1,6 @@
 # Kubernetes RCA Research Assistant
 
-> A multi-agent capstone prototype for diagnosing failures in short-lived Kubernetes pods during high-scale infrastructure testing.
+> A multi-agent application for diagnosing failures in short-lived Kubernetes pods during high-scale infrastructure testing.
 
 Short-lived Kubernetes pods (audit workers, payment workers, batch jobs) can fail and be garbage-collected before an engineer ever sees their logs or metrics. This project is a 5-agent **research assistant** that investigates a failure the way a human SRE would: pull the available telemetry, form competing root-cause hypotheses, ground each one against known runbooks, independently score the evidence, and either report a confident, cited root cause or escalate to a human rather than guess.
 
