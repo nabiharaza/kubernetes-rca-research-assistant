@@ -23,6 +23,8 @@ dependencies = [
 # RCA_LLM_PROVIDER and the matching API key -- no code changes needed.
 anthropic = ["anthropic>=0.40"]
 openai = ["openai>=1.50"]
+# Only needed to build the evaluation charts in scripts/build_eval_charts.py.
+eval = ["matplotlib>=3.9"]
 
 [project.scripts]
 rca-agent = "rca_agent.cli:main"

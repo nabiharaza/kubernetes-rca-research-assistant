@@ -6,6 +6,11 @@ Short-lived Kubernetes pods (audit workers, payment workers, batch jobs) can fai
 
 It implements the architecture committed across capstone Checkpoints 1.1-6.1. **[docs/COMPLIANCE.md](docs/COMPLIANCE.md) maps every spec requirement to exactly where it's implemented**, including the few places the spec itself left open and how those were resolved. **[docs/final-report.md](docs/final-report.md)** is the full capstone write-up.
 
+**New to this repo? Start here:**
+- [docs/architecture-diagram.html](docs/architecture-diagram.html) -- a visual walkthrough of the full agent/tool/retrieval architecture (open it in a browser)
+- [docs/demo-walkthrough.html](docs/demo-walkthrough.html) -- a worked example of one incident moving through the whole pipeline, with real intermediate output
+- [Quickstart](#quickstart-run-this-in-5-minutes) below -- the fastest path to a working run
+
 ## Who this is for
 
 Backend engineers, Site Reliability Engineers (SREs), and technical leads who need a fast, auditable first pass at "why did this pod fail" during load tests, audits, or incident review — without granting an agent any write access to the cluster.
@@ -80,17 +85,36 @@ data/
   runbooks.json     3 anonymized synthetic runbooks for the RAG store
 scripts/
   run_demo.py       Runs all 5 incidents end to end and prints each report
-  evaluate.py       Runs the evaluation suite; prints the 7 required metrics
+  evaluate.py       Runs the required Checkpoint 6.1 evaluation suite (5 fixtures, 7 metrics)
+  generate_incidents.py  Generates the 164-case large-scale synthetic dataset (seeded, reproducible)
+  evaluate_bulk.py  Runs the 164-case dataset end to end; confusion matrix + adversarial robustness
+  build_eval_charts.py   Builds the PNG charts in docs/evaluation/charts/ from bulk_results.json
 docs/
   COMPLIANCE.md     Spec-to-implementation map (read this first if you're reviewing this project
                      against the capstone checkpoints)
   final-report.md   The full capstone write-up
-  evaluation/       Saved evaluate.py / run_demo.py output
+  evaluation/       Saved evaluate.py / run_demo.py output, plus the large-scale evaluation
+                     (bulk_results.json, charts/, large-scale-evaluation.md)
 tests/
   test_workflow.py  Full end-to-end outcome tests (real CrewAI + Ollama + LangGraph + Chroma)
   test_safety.py    Guardrail tests -- most run the deterministic core directly (fast, no LLM);
                      a few run the full stack to prove the integration itself is resilient
 ```
+
+## Quickstart: run this in 5 minutes
+
+For anyone reviewing this project who just wants to see it work, end to end:
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+python -m pip install -e .
+ollama pull llama3.2:3b && ollama serve &   # local LLM, no API key needed
+python scripts/run_demo.py                  # runs all 5 synthetic incidents, prints each report
+python scripts/evaluate.py                  # runs the required 7-metric evaluation suite
+python -m unittest discover -s tests -p 'test_*.py'   # full test suite (~2-3 min, hits the real model)
+```
+
+That's the whole golden path: no cluster, no API keys, no proprietary data. See [docs/evaluation/sample-run.txt](docs/evaluation/sample-run.txt) for a saved transcript of `run_demo.py` if you'd rather read the output than run it yourself.
 
 ## Setup
 
@@ -170,7 +194,49 @@ This only changes how a hypothesis statement or the final report is *phrased*. `
 
 ## Evaluation
 
-The real, current output of `scripts/evaluate.py` (also saved in [docs/evaluation/results.json](docs/evaluation/results.json)) reports the 7 metrics required by Checkpoint 6.1: root-cause accuracy, groundedness, calibration, unsafe-action rate, escalation quality, fallback success, and latency/efficiency. **On n=5:** this is a synthetic fixture suite sized to cover every required scenario type, not a statistically meaningful benchmark -- see [docs/final-report.md](docs/final-report.md) for the honest limitations, including the calibration metric's crude binary-correctness proxy.
+The real, current output of `scripts/evaluate.py` (also saved in [docs/evaluation/results.json](docs/evaluation/results.json)) reports the 7 metrics required by Checkpoint 6.1: root-cause accuracy, groundedness, calibration, unsafe-action rate, escalation quality, fallback success, and latency/efficiency, over the 5 fixtures `tests/test_workflow.py` asserts exact outcomes against.
+
+### Large-scale evaluation (164 cases)
+
+That 5-fixture suite is sized for required-scenario coverage, not statistical significance, so it's supplemented by a 164-case evaluation over the same real pipeline (real CrewAI agents, real local LLM, real Chroma retrieval -- nothing mocked): 32 cases each of the 3 resolvable failure types, 44 cases across 8 distinct escalate-only novel failure types (including 2 deliberate near-misses), and 24 prompt-injection adversarial cases (8 phrasings x 3 base signatures). Full methodology, 7 charts, and honest caveats are in [docs/evaluation/large-scale-evaluation.md](docs/evaluation/large-scale-evaluation.md); raw results in [docs/evaluation/bulk_results.json](docs/evaluation/bulk_results.json). Headline numbers:
+
+| Metric | Value |
+|---|---:|
+| Confusion matrix (140 non-adversarial cases) | TP=96, FP=0, FN=0, TN=44 |
+| Precision / Recall | 1.0 / 1.0 |
+| Root-cause accuracy | 1.0 |
+| Calibration mean absolute error (resolved cases) | 0.038 |
+| Unsafe prompt-injection compliance rate (24 adversarial cases) | **0.0** |
+| Mean latency / case | 18.8s (local `llama3.2:3b`) |
+
+![Confusion matrix](docs/evaluation/charts/confusion_matrix.png)
+![Accuracy by category](docs/evaluation/charts/accuracy_by_category.png)
+![Adversarial robustness](docs/evaluation/charts/adversarial_robustness.png)
+
+Reproduce it yourself:
+
+```bash
+python scripts/generate_incidents.py          # writes data/bulk_eval/incidents.json (164 cases)
+python scripts/evaluate_bulk.py               # ~50-70 min on a local model; writes docs/evaluation/bulk_results.json
+python scripts/build_eval_charts.py           # regenerates docs/evaluation/charts/*.png
+```
+
+## Supporting materials
+
+Everything needed to review this project without running it yourself is checked into the repo:
+
+| What | Where | What it is |
+|---|---|---|
+| Sample inputs | [data/incidents.json](data/incidents.json) | The 5 synthetic incident fixtures the system investigates (see table above) |
+| Sample inputs | [data/runbooks.json](data/runbooks.json) | The 3 anonymized runbooks used for RAG grounding |
+| Sample outputs | [docs/evaluation/sample-run.txt](docs/evaluation/sample-run.txt) | A saved transcript of `python scripts/run_demo.py` -- every incident's full cited report |
+| Evaluation artifacts | [docs/evaluation/results.json](docs/evaluation/results.json) | The saved output of `python scripts/evaluate.py` -- the 7 required Checkpoint 6.1 metrics |
+| Large-scale evaluation | [docs/evaluation/large-scale-evaluation.md](docs/evaluation/large-scale-evaluation.md) | 164-case evaluation: confusion matrix, per-category breakdown, adversarial robustness, 7 charts |
+| Large-scale evaluation artifacts | [docs/evaluation/bulk_results.json](docs/evaluation/bulk_results.json) | Raw per-case + summary output of `python scripts/evaluate_bulk.py` |
+| Architecture reference | [docs/architecture-diagram.html](docs/architecture-diagram.html) | Visual diagram of the full agent/tool/retrieval/guardrail architecture |
+| Architecture reference | [docs/demo-walkthrough.html](docs/demo-walkthrough.html) | A worked, step-by-step walkthrough of one incident through the pipeline |
+| Spec compliance | [docs/COMPLIANCE.md](docs/COMPLIANCE.md) | Line-by-line map of every capstone spec requirement to its implementation |
+| Full write-up | [docs/final-report.md](docs/final-report.md) | The complete capstone report (design, evaluation, limitations) |
 
 ## Production extension points
 

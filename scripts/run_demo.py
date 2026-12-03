@@ -1,3 +1,4 @@
+import logging
 from pathlib import Path
 import sys
 
@@ -7,6 +8,7 @@ from rca_agent.workflow import RCAWorkflow
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     workflow = RCAWorkflow()
     for incident_id in (
         "audit-oom-001",

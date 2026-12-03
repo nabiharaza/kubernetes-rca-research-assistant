@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import re
 from dataclasses import dataclass
 from typing import Any
@@ -15,8 +16,20 @@ from .models import (
     InvestigationRequest,
     InvestigationState,
 )
-from .retrieval import LocalRetriever, LongTermMemory
+from .retrieval import LocalRetriever, LongTermMemory, build_search_runbooks_tool
 from .tools import PayloadTooLargeError, SyntheticClusterTools
+
+logger = logging.getLogger("rca_agent")
+
+
+def _derive_service_name(pod: str | None) -> str | None:
+    """Best-effort service name from a pod name (`audit-worker-7f9d` ->
+    `audit-worker`), used as the `service` metadata filter on runbook
+    search (Checkpoint 6.1)."""
+    if not pod:
+        return None
+    match = re.match(r"^(.*)-[0-9a-f]{3,}$", pod)
+    return match.group(1) if match else pod
 
 # Each hypothesis's deterministic fallback wording and the metric names
 # whose mere *presence* in the evidence counts as "we have relevant
@@ -133,6 +146,7 @@ class EvidenceCollectionAgent:
         state.evidence = Evidence(events=events, logs=logs, metrics=metrics)
         state.tool_calls = tools.call_count
         state.audit_log.append({"agent": "evidence", "tool_calls": state.tool_calls})
+        logger.info("tool_calls incident_id=%s total=%d/%d", incident_id, state.tool_calls, tools.max_calls)
         state.messages.append(
             AgentMessage(
                 branch_id=None,
@@ -155,6 +169,7 @@ class EvidenceCollectionAgent:
         )
         state.tool_calls = tools.call_count
         state.audit_log.append({"agent": "evidence", "action": "expand_window_10min", "tool_calls": state.tool_calls})
+        logger.info("tool_calls incident_id=%s total=%d/%d action=expand_window_10min", incident_id, state.tool_calls, tools.max_calls)
         state.messages.append(
             AgentMessage(
                 branch_id=None,
@@ -177,6 +192,7 @@ class HypothesisResearchAgent:
     def __init__(self, retriever: LocalRetriever, memory: LongTermMemory | None = None):
         self.retriever = retriever
         self.memory = memory
+        self.search_runbooks = build_search_runbooks_tool(retriever)
         self.crew_agent = Agent(
             role="SRE_Diagnostician",
             goal="Generate up to three mutually exclusive, falsifiable root-cause hypotheses grounded only in the given evidence.",
@@ -217,7 +233,8 @@ class HypothesisResearchAgent:
     def run(self, state: InvestigationState, depth: int = 1) -> list[HypothesisBranch]:
         assert state.request is not None
         signature = self._evidence_signature(state.evidence)
-        retrieved = self.retriever.search(signature, k=4)
+        service = _derive_service_name(state.request.pod)
+        retrieved = self.search_runbooks.invoke({"query": signature, "service": service, "environment": "general", "k": 4})
         precedents = self.memory.find_similar(signature) if self.memory else []
 
         branches = []
@@ -228,6 +245,11 @@ class HypothesisResearchAgent:
                 if precedents
                 else []
             )
+            branch_evidence = Evidence(
+                events=list(state.evidence.events),
+                logs=list(state.evidence.logs),
+                metrics=list(state.evidence.metrics),
+            )
             branches.append(
                 HypothesisBranch(
                     branch_id=f"branch-{index}-{name}",
@@ -236,10 +258,9 @@ class HypothesisResearchAgent:
                     verification_plan=item["verification_plan"],
                     depth=depth,
                     retrieved=list(retrieved),
-                    evidence=Evidence(
-                        events=list(state.evidence.events),
-                        logs=list(state.evidence.logs),
-                        metrics=list(state.evidence.metrics),
+                    evidence=branch_evidence,
+                    observation_summary=_truncate_to_tokens(
+                        f"events={branch_evidence.events} logs={branch_evidence.logs} metrics={branch_evidence.metrics}"
                     ),
                     notes=notes,
                 )
@@ -301,22 +322,28 @@ class CriticAgent:
         branch = branch.model_copy(update={"telemetry_score": telemetry, "log_score": logs, "rag_score": rag, "score": score})
 
         if score >= 0.4:
-            return branch.model_copy(update={"status": "supported", "missing_evidence": False})
-        if not has_relevant_telemetry:
-            return branch.model_copy(
+            evaluated = branch.model_copy(update={"status": "supported", "missing_evidence": False})
+        elif not has_relevant_telemetry:
+            evaluated = branch.model_copy(
                 update={
                     "status": "inconclusive",
                     "missing_evidence": True,
                     "notes": branch.notes + ["Relevant telemetry was not present in this query window."],
                 }
             )
-        return branch.model_copy(
-            update={
-                "status": "pruned",
-                "missing_evidence": False,
-                "notes": branch.notes + ["Evidence contradicts or does not support this hypothesis."],
-            }
+        else:
+            evaluated = branch.model_copy(
+                update={
+                    "status": "pruned",
+                    "missing_evidence": False,
+                    "notes": branch.notes + ["Evidence contradicts or does not support this hypothesis."],
+                }
+            )
+        logger.info(
+            "branch_score branch_id=%s name=%s telemetry=%.1f logs=%.1f rag=%.3f score=%.3f status=%s",
+            evaluated.branch_id, evaluated.name, telemetry, logs, rag, score, evaluated.status,
         )
+        return evaluated
 
     def attach_rationale(self, branch: HypothesisBranch) -> HypothesisBranch:
         description = (
@@ -365,6 +392,10 @@ class ReportingAgent:
             state.escalated = True
             if not state.escalation_reason:
                 state.escalation_reason = "No hypothesis met the confidence threshold with sufficient evidence."
+            logger.warning(
+                "escalation incident_id=%s reason=%s depth_reached=%d tool_calls=%d",
+                state.request.incident_id, state.escalation_reason, state.depth_reached, state.tool_calls,
+            )
             return InvestigationReport(
                 incident_id=state.request.incident_id,
                 status="escalated",
@@ -413,6 +444,10 @@ class ReportingAgent:
                 citations=citations,
             )
 
+        logger.info(
+            "report_complete incident_id=%s root_cause=%s confidence=%.3f depth_reached=%d tool_calls=%d",
+            state.request.incident_id, selected.name, selected.score, state.depth_reached, state.tool_calls,
+        )
         return InvestigationReport(
             incident_id=state.request.incident_id,
             status="complete",

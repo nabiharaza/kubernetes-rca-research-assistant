@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import time
 from pathlib import Path
 import sys
@@ -11,6 +12,10 @@ from rca_agent.workflow import RCAWorkflow
 
 
 def main() -> None:
+    # Runtime audit log (tool calls, branch scores, latency, escalations) goes
+    # to stderr via the standard `logging` module, so it never contaminates
+    # the JSON this script prints to stdout. Checkpoint 6.1 §11.
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     data = json.loads((Path(__file__).parents[1] / "data" / "incidents.json").read_text())
     workflow = RCAWorkflow()
     cases = []

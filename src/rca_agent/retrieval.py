@@ -6,6 +6,7 @@ from typing import Any
 
 import chromadb
 from chromadb.utils.embedding_functions import EmbeddingFunction
+from langchain_core.tools import tool
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from sentence_transformers import SentenceTransformer
 
@@ -90,8 +91,26 @@ class LocalRetriever:
         if ids:
             self._collection.add(ids=ids, documents=texts, metadatas=metadatas)
 
+    @staticmethod
+    def _build_where(metadata: dict[str, Any] | None) -> dict[str, Any] | None:
+        """Builds a Chroma `where` filter from a flat metadata dict. A list
+        value becomes `$in` (e.g. matching either a specific service or the
+        "kubernetes" cluster-level wildcard used by node/infra runbooks);
+        multiple keys are combined with an explicit `$and`."""
+        clauses = []
+        for key, value in (metadata or {}).items():
+            if value is None:
+                continue
+            if isinstance(value, (list, tuple, set)):
+                clauses.append({key: {"$in": list(value)}})
+            else:
+                clauses.append({key: value})
+        if not clauses:
+            return None
+        return clauses[0] if len(clauses) == 1 else {"$and": clauses}
+
     def search(self, query: str, k: int = 4, metadata: dict[str, Any] | None = None) -> list[RetrievedChunk]:
-        where = {key: value for key, value in (metadata or {}).items() if value is not None} or None
+        where = self._build_where(metadata)
         results = self._collection.query(query_texts=[query], n_results=max(k, 1), where=where)
         chunks: list[RetrievedChunk] = []
         ids = results.get("ids", [[]])[0]
@@ -112,6 +131,37 @@ class LocalRetriever:
                 )
             )
         return sorted(chunks, key=lambda c: c.score, reverse=True)[:k]
+
+
+def build_search_runbooks_tool(retriever: "LocalRetriever"):
+    """The fourth allowlisted, read-only tool named in Checkpoint 1.1/6.1:
+    `search_runbooks` -- semantic search over the anonymized runbooks, with
+    the 0.75 cosine floor and the `service`/`version`/`environment`
+    metadata filters actually applied, not just accepted and ignored."""
+
+    @tool
+    def search_runbooks(
+        query: str,
+        service: str | None = None,
+        version: str | None = None,
+        environment: str | None = None,
+        k: int = 4,
+    ) -> list[RetrievedChunk]:
+        """Semantic search over anonymized internal runbooks and known error
+        codes (read-only). `service` may also match the "kubernetes"
+        cluster-level wildcard used by node/infra runbooks that apply
+        regardless of which service's pod was affected. Returns chunks at or
+        above the 0.75 cosine-similarity floor, most similar first."""
+        metadata: dict[str, Any] = {}
+        if service:
+            metadata["service"] = [service, "kubernetes"]
+        if version:
+            metadata["version"] = version
+        if environment:
+            metadata["environment"] = environment
+        return retriever.search(query, k=k, metadata=metadata or None)
+
+    return search_runbooks
 
 
 class LongTermMemory:

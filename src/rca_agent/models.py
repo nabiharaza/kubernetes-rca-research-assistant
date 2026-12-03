@@ -55,7 +55,14 @@ class HypothesisBranch(BaseModel):
     Each branch owns its own `evidence`/`retrieved` copy (the in-process
     stand-in for an MCP-keyed branch ledger) so that widening the query
     window for one hypothesis can never leak into, or get confused with,
-    another hypothesis's evidence.
+    another hypothesis's evidence. Branches are isolated and merged across
+    an expansion by hypothesis `name`, not `branch_id`: `branch_id` embeds
+    the generation index (`branch-{index}-{name}`), which is only stable
+    when the deterministic hypothesis catalog is used -- the LLM path may
+    return the same three hypotheses in a different order on a later call,
+    so `name` (one of the three fixed failure domains) is the only key
+    that is guaranteed stable across the initial generation and an
+    `expand` re-generation.
     """
 
     branch_id: str
@@ -65,6 +72,7 @@ class HypothesisBranch(BaseModel):
     depth: int = 1
     evidence: Evidence = Field(default_factory=Evidence)
     retrieved: list[RetrievedChunk] = Field(default_factory=list)
+    observation_summary: str = ""
     telemetry_score: float = 0.0
     log_score: float = 0.0
     rag_score: float = 0.0

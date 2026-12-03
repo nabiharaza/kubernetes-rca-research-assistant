@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 import json
+import logging
 from pathlib import Path
 from typing import Any
 
 from langchain_core.tools import tool
+
+logger = logging.getLogger("rca_agent")
 
 
 class PayloadTooLargeError(RuntimeError):
@@ -44,6 +47,7 @@ class SyntheticClusterTools:
             raise KeyError(f"Unknown synthetic incident: {incident_id}")
         self.call_count += 1
         self.call_log.append({"operation": operation, "incident_id": incident_id})
+        logger.info("tool_call operation=%s incident_id=%s count=%d/%d", operation, incident_id, self.call_count, self.max_calls)
         incident = self.incidents[incident_id]
         if operation not in incident:
             return []

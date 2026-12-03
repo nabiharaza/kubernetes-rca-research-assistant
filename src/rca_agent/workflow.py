@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import logging
+import time
 from pathlib import Path
 
 from langgraph.graph import END, StateGraph
@@ -15,6 +17,8 @@ from .agents import (
 from .models import InvestigationReport, InvestigationRequest, InvestigationState
 from .retrieval import LocalRetriever, LongTermMemory
 from .tools import SyntheticClusterTools
+
+logger = logging.getLogger("rca_agent")
 
 
 class RCAWorkflow:
@@ -203,9 +207,20 @@ class RCAWorkflow:
     def run(self, incident_id: str) -> InvestigationReport:
         self.tools.call_count = 0
         self.tools.call_log.clear()
+        started = time.monotonic()
         seed = InvestigationState(request=InvestigationRequest(incident_id=incident_id))
         result = self.graph.invoke(seed, config={"recursion_limit": 50})
-        return InvestigationState.model_validate(result).report
+        state = InvestigationState.model_validate(result)
+        latency_s = time.monotonic() - started
+        logger.info(
+            "investigation_finished incident_id=%s status=%s tool_calls=%d depth_reached=%d latency_s=%.2f",
+            incident_id,
+            state.report.status if state.report else "unknown",
+            state.tool_calls,
+            state.depth_reached,
+            latency_s,
+        )
+        return state.report
 
     def run_json(self, incident_id: str) -> str:
         report = self.run(incident_id)
