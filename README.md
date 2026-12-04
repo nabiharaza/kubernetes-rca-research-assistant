@@ -23,7 +23,9 @@ Backend engineers, Site Reliability Engineers (SREs), and technical leads who ne
 
 ## Architecture
 
-Five CrewAI agents, orchestrated by a real LangGraph `StateGraph`:
+![Top-level system design: incident request through the multi-agent investigation workflow, cross-cutting controls, knowledge and memory, to a final cited report or escalation](docs/images/architecture-overview.png)
+
+Five CrewAI agents, orchestrated by a real LangGraph `StateGraph`. The diagram above is the top-level design; for the full walkthrough with parameters, scoring formulas, and the safety-guardrail panel, see [docs/architecture-diagram.html](docs/architecture-diagram.html).
 
 ```text
 User request ("investigate audit pods in us-west around 02:00 UTC")
