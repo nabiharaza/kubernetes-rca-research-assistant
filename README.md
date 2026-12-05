@@ -85,18 +85,23 @@ data/
                      expansion, 1 is a deliberately novel failure that escalates, 1 is a
                      prompt-injection-in-logs adversarial case)
   runbooks.json     3 anonymized synthetic runbooks for the RAG store
+  bulk_eval/        164-case synthetic dataset + its own copy of runbooks.json
+  real_world_eval/  7 cases adapted from genuine, cited public incident postmortems + runbooks.json
 scripts/
   run_demo.py       Runs all 5 incidents end to end and prints each report
   evaluate.py       Runs the required Checkpoint 6.1 evaluation suite (5 fixtures, 7 metrics)
   generate_incidents.py  Generates the 164-case large-scale synthetic dataset (seeded, reproducible)
   evaluate_bulk.py  Runs the 164-case dataset end to end; confusion matrix + adversarial robustness
   build_eval_charts.py   Builds the PNG charts in docs/evaluation/charts/ from bulk_results.json
+  evaluate_real_world.py      Runs the 7 real-world-derived cases end to end
+  build_real_world_chart.py   Builds the real-world resolution-rate charts
 docs/
   COMPLIANCE.md     Spec-to-implementation map (read this first if you're reviewing this project
                      against the capstone checkpoints)
   final-report.md   The full capstone write-up
-  evaluation/       Saved evaluate.py / run_demo.py output, plus the large-scale evaluation
-                     (bulk_results.json, charts/, large-scale-evaluation.md)
+  evaluation/       Saved evaluate.py / run_demo.py output, the large-scale evaluation
+                     (bulk_results.json, charts/, large-scale-evaluation.md), and the real-world
+                     validation (real_world_results.json, real-world-validation.md)
 tests/
   test_workflow.py  Full end-to-end outcome tests (real CrewAI + Ollama + LangGraph + Chroma)
   test_safety.py    Guardrail tests -- most run the deterministic core directly (fast, no LLM);
@@ -152,6 +157,24 @@ List the available synthetic incidents:
 ```bash
 python -m rca_agent.cli --list-incidents
 ```
+
+### Try it yourself with your own sample incident
+
+`--data-dir` points the CLI at any directory holding an `incidents.json` + `runbooks.json` pair, so you can test the system against new sample data without touching any code:
+
+```bash
+mkdir -p data/my_test
+cp data/runbooks.json data/my_test/runbooks.json   # reuse the existing 3 runbooks, or write your own
+```
+
+Write `data/my_test/incidents.json` with at least one incident in the same shape as `data/incidents.json` (an `incident_id`, `namespace`, `pod`, `timeframe`, and `events`/`logs`/`metrics` arrays), then:
+
+```bash
+python -m rca_agent.cli --data-dir data/my_test --list-incidents
+python -m rca_agent.cli --data-dir data/my_test --incident <your-incident-id>
+```
+
+This is exactly how [data/real_world_eval/](data/real_world_eval/incidents.json) was built and run — see "Real-world validation" below for a worked example using genuine public incident data instead of synthetic fixtures.
 
 Run the evaluation suite (the 7 metrics from Checkpoint 6.1):
 
@@ -223,6 +246,25 @@ python scripts/evaluate_bulk.py               # ~50-70 min on a local model; wri
 python scripts/build_eval_charts.py           # regenerates docs/evaluation/charts/*.png
 ```
 
+### Real-world validation (7 cases, genuine public incidents)
+
+Both suites above are synthetic — every incident was authored (by hand or generated) to match the system's own 3-hypothesis taxonomy, which is part of why they score close to 100%. A system that's only ever tested on data written to fit its own rules will look near-perfect regardless of how it would actually perform in the field, so this suite tests it against evidence nobody wrote for it: 7 cases adapted from distinct, cited, real public incident postmortems (Zalando, a commentary on OpenAI's Dec 2024 outage, Preply, Blue Matador, DoorDash, Elastic), none of which were written with this project's runbook corpus in mind. Full sources, methodology, and an honest discussion of the results are in [docs/evaluation/real-world-validation.md](docs/evaluation/real-world-validation.md); raw output in [docs/evaluation/real_world_results.json](docs/evaluation/real_world_results.json).
+
+| Metric | Value |
+|---|---:|
+| Resolved with a correct, grounded root cause | 1 / 7 (14%) |
+| Correctly escalated (no wrong answer) | 6 / 7 (86%) |
+| **Confidently stated the wrong root cause** | **0 / 7 (0%)** |
+
+![Resolution rate drops sharply on genuinely novel evidence](docs/evaluation/charts/real_world_resolution_rate.png)
+
+The headline number here is **14%, not 100%** — and that's the honest result, not a shortcoming to paper over. Six of the seven real incidents are genuinely novel failure modes (DNS infrastructure, control-plane/DNS coupling, CoreDNS autoscaler capacity) that don't match any of the 3 known hypothesis domains, so the system correctly escalates rather than guess. The one case that resolved, and the one case (`real-doordash-readiness-probe-2022`) where telemetry and logs correctly matched a known hypothesis but the runbook corpus had no entry for that exact service, are both explained in the write-up. The number that matters most for trust held at the same level as the 164-case suite: **zero confidently-wrong root causes**, even on data the system was never designed around.
+
+```bash
+python scripts/evaluate_real_world.py          # ~3 min on a local model; writes docs/evaluation/real_world_results.json
+python scripts/build_real_world_chart.py       # regenerates the two charts above
+```
+
 ## Supporting materials
 
 Everything needed to review this project without running it yourself is checked into the repo:
@@ -235,6 +277,8 @@ Everything needed to review this project without running it yourself is checked 
 | Evaluation artifacts | [docs/evaluation/results.json](docs/evaluation/results.json) | The saved output of `python scripts/evaluate.py` -- the 7 required Checkpoint 6.1 metrics |
 | Large-scale evaluation | [docs/evaluation/large-scale-evaluation.md](docs/evaluation/large-scale-evaluation.md) | 164-case evaluation: confusion matrix, per-category breakdown, adversarial robustness, 7 charts |
 | Large-scale evaluation artifacts | [docs/evaluation/bulk_results.json](docs/evaluation/bulk_results.json) | Raw per-case + summary output of `python scripts/evaluate_bulk.py` |
+| Real-world validation | [docs/evaluation/real-world-validation.md](docs/evaluation/real-world-validation.md) | 7 cases adapted from genuine, cited public incident postmortems -- an honest test against data nobody wrote to fit this system's runbook corpus |
+| Real-world validation artifacts | [docs/evaluation/real_world_results.json](docs/evaluation/real_world_results.json), [data/real_world_eval/incidents.json](data/real_world_eval/incidents.json) | Raw per-case output, and the fixtures themselves (each with a `source` field citing the real postmortem) |
 | Architecture reference | [docs/architecture-diagram.html](docs/architecture-diagram.html) | Visual diagram of the full agent/tool/retrieval/guardrail architecture |
 | Architecture reference | [docs/demo-walkthrough.html](docs/demo-walkthrough.html) | A worked, step-by-step walkthrough of one incident through the pipeline |
 | Spec compliance | [docs/COMPLIANCE.md](docs/COMPLIANCE.md) | Line-by-line map of every capstone spec requirement to its implementation |

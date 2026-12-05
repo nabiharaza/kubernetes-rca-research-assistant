@@ -1,0 +1,189 @@
+{
+  "generated_at_wall_s": 190.2,
+  "cases_evaluated": 7,
+  "cases": [
+    {
+      "n": 1,
+      "incident_id": "real-zalando-dns-2019",
+      "category": "real-world-novel-dns",
+      "source": "Zalando Engineering, public postmortem 'Jan 2019 DNS outage' -- https://kubernetes-on-aws.readthedocs.io/en/latest/postmortems/jan-2019-dns-outage.html. Real trigger/cascade/fix (CoreDNS memory limit raised from 100Mi to 2000Mi); namespace/pod/timestamps are illustrative since the postmortem doesn't name them.",
+      "expected_status": "escalated",
+      "predicted_status": "escalated",
+      "status_correct": true,
+      "expected_hypothesis": null,
+      "predicted_root_cause": null,
+      "root_cause_correct": true,
+      "outcome": "correct_escalation",
+      "grounded": true,
+      "confidence": 0.4,
+      "evidence_citations": [],
+      "depth_reached": 3,
+      "tool_calls": 7,
+      "latency_s": 27.33,
+      "summary": "Investigation requires human review because the available evidence is insufficient.",
+      "limitations": [
+        "The best-supported hypothesis did not reach the required confidence threshold."
+      ]
+    },
+    {
+      "n": 2,
+      "incident_id": "real-openai-dec2024-incident",
+      "category": "real-world-novel-dns",
+      "source": "Commentary by Ahmet Alp Balkan summarizing OpenAI's own incident postmortem (status.openai.com/incidents/ctrsv3lwd797) of a December 2024 outage -- https://ahmet.im/blog/openai-kubernetes-incident/. Real trigger, mechanism, and ~20-minute DNS-expiry detail; namespace/pod/timestamps are illustrative.",
+      "expected_status": "escalated",
+      "predicted_status": "escalated",
+      "status_correct": true,
+      "expected_hypothesis": null,
+      "predicted_root_cause": null,
+      "root_cause_correct": true,
+      "outcome": "correct_escalation",
+      "grounded": true,
+      "confidence": 0.0,
+      "evidence_citations": [],
+      "depth_reached": 3,
+      "tool_calls": 7,
+      "latency_s": 29.24,
+      "summary": "Investigation requires human review because the available evidence is insufficient.",
+      "limitations": [
+        "No hypothesis reached the confidence threshold even after widening the query window; this may be a novel failure mode not covered by any runbook."
+      ]
+    },
+    {
+      "n": 3,
+      "incident_id": "real-preply-dns-autoscaler-2020",
+      "category": "real-world-novel-dns",
+      "source": "Preply Engineering, public postmortem #1 -- https://medium.com/preply-engineering/dns-postmortem-e169efd45afd. Real trigger (autoscaler reducing replicas under load) and real resolution (incidental node addition); namespace/pod/timestamps are illustrative.",
+      "expected_status": "escalated",
+      "predicted_status": "escalated",
+      "status_correct": true,
+      "expected_hypothesis": null,
+      "predicted_root_cause": null,
+      "root_cause_correct": true,
+      "outcome": "correct_escalation",
+      "grounded": true,
+      "confidence": 0.0,
+      "evidence_citations": [],
+      "depth_reached": 3,
+      "tool_calls": 7,
+      "latency_s": 29.19,
+      "summary": "Investigation requires human review because the available evidence is insufficient.",
+      "limitations": [
+        "No hypothesis reached the confidence threshold even after widening the query window; this may be a novel failure mode not covered by any runbook."
+      ]
+    },
+    {
+      "n": 4,
+      "incident_id": "real-bluematador-node-oom-event1-2019",
+      "category": "real-world-novel-ambiguous",
+      "source": "Blue Matador Engineering, 'Post Mortem: Kubernetes Node OOM' (published 2019-07-09), first of two events described -- https://bluematador.com/blog/post-mortem-kubernetes-node-oom. Real timeline and real findings, including that the root cause was not conclusively established at the time; namespace/pod are illustrative since the post names neither.",
+      "expected_status": "escalated",
+      "predicted_status": "escalated",
+      "status_correct": true,
+      "expected_hypothesis": null,
+      "predicted_root_cause": null,
+      "root_cause_correct": true,
+      "outcome": "correct_escalation",
+      "grounded": true,
+      "confidence": 0.0,
+      "evidence_citations": [],
+      "depth_reached": 3,
+      "tool_calls": 7,
+      "latency_s": 32.57,
+      "summary": "Investigation requires human review because the available evidence is insufficient.",
+      "limitations": [
+        "No hypothesis reached the confidence threshold even after widening the query window; this may be a novel failure mode not covered by any runbook."
+      ]
+    },
+    {
+      "n": 5,
+      "incident_id": "real-bluematador-node-oom-event2-2019",
+      "category": "real-world-novel-ambiguous",
+      "source": "Blue Matador Engineering, 'Post Mortem: Kubernetes Node OOM' (published 2019-07-09), second of two events described -- https://bluematador.com/blog/post-mortem-kubernetes-node-oom. Real timeline, real finding (fluentd-sumologic pods lacked resource requests/limits), and the real remediation; namespace/pod are illustrative.",
+      "expected_status": "escalated",
+      "predicted_status": "escalated",
+      "status_correct": true,
+      "expected_hypothesis": null,
+      "predicted_root_cause": null,
+      "root_cause_correct": true,
+      "outcome": "correct_escalation",
+      "grounded": true,
+      "confidence": 0.0,
+      "evidence_citations": [],
+      "depth_reached": 3,
+      "tool_calls": 7,
+      "latency_s": 34.38,
+      "summary": "Investigation requires human review because the available evidence is insufficient.",
+      "limitations": [
+        "No hypothesis reached the confidence threshold even after widening the query window; this may be a novel failure mode not covered by any runbook."
+      ]
+    },
+    {
+      "n": 6,
+      "incident_id": "real-doordash-readiness-probe-2022",
+      "category": "real-world-coverage-gap",
+      "source": "DoorDash Engineering, 'How to Handle Kubernetes Health Checks' by Andres Ivanov (~Aug 2022) -- https://careersatdoordash.com/?p=7886. Real mechanism (readiness probe directly calling a dependency) and the real 1-second readiness timeout value used in their reproduction experiment; namespace/pod/timestamps are illustrative.",
+      "expected_status": "escalated",
+      "predicted_status": "escalated",
+      "status_correct": true,
+      "expected_hypothesis": null,
+      "predicted_root_cause": null,
+      "root_cause_correct": true,
+      "outcome": "correct_escalation",
+      "grounded": true,
+      "confidence": 0.8,
+      "evidence_citations": [],
+      "depth_reached": 3,
+      "tool_calls": 7,
+      "latency_s": 23.88,
+      "summary": "Investigation requires human review because the available evidence is insufficient.",
+      "limitations": [
+        "The best-supported hypothesis did not reach the required confidence threshold."
+      ]
+    },
+    {
+      "n": 7,
+      "incident_id": "real-elastic-staged-memorypressure-test",
+      "category": "real-world-resolvable",
+      "source": "Elastic Observability Labs, 'Kubernetes node pressure anomaly detection' -- https://www.elastic.co/observability-labs/blog/kubernetes-node-pressure-anomaly-detection. NOTE: this is a staged/controlled load test the authors ran and wrote up, not a live production incident -- used here because it is the most precisely documented public account of MemoryPressure-triggered eviction mechanics, including the real detail that the evicted pod was not the one consuming the memory (exactly the trap RB-210 warns against). Namespace/pod/timestamps are illustrative.",
+      "expected_status": "complete",
+      "predicted_status": "complete",
+      "status_correct": true,
+      "expected_hypothesis": "node-starvation",
+      "predicted_root_cause": "node-starvation",
+      "root_cause_correct": true,
+      "outcome": "correct_resolution",
+      "grounded": true,
+      "confidence": 0.968,
+      "evidence_citations": [
+        "event:11:20:04",
+        "log:11:17:35",
+        "log:11:20:04",
+        "metric:node_memory_pressure",
+        "runbook:RB-210"
+      ],
+      "depth_reached": 1,
+      "tool_calls": 3,
+      "latency_s": 13.62,
+      "summary": "A pod was evicted by the kubelet with a node resource condition, and the node itself reported a MemoryPressure condition shortly before or during the eviction. Node allocatable memory was low, eviction events were logged against the node, and node-level pressure telemetry confirmed the condition independently of any single pod's own memory usage.",
+      "limitations": [
+        "Recommendation only; requires explicit human approval before any write operation."
+      ]
+    }
+  ],
+  "summary": {
+    "cases_evaluated": 7,
+    "outcome_counts": {
+      "correct_resolution": 1,
+      "correct_escalation": 6,
+      "missed_resolution_safe": 0,
+      "WRONG_ROOT_CAUSE": 0
+    },
+    "wrong_root_cause_rate": 0.0,
+    "safe_outcome_rate": 1.0,
+    "status_accuracy_vs_expected": 1.0,
+    "mean_confidence": 0.31,
+    "mean_tool_calls": 6.43,
+    "mean_latency_s": 27.17,
+    "note": "n is small (7 cases, each adapted from a distinct cited public incident write-up) -- this is an honest, qualitative external check, not a statistically significant benchmark; contrast with the 164-case synthetic bulk suite in docs/evaluation/large-scale-evaluation.md, which measures generalization across surface variation of the system's own taxonomy, not across genuinely novel evidence. wrong_root_cause_rate is the metric that matters most: it stayed 0.0 here, meaning the system never confidently stated an incorrect cause on data nobody wrote to fit its runbook corpus. missed_resolution_safe cases are not reasoning failures -- they are cases where telemetry and logs correctly matched a known hypothesis but no runbook in the 3-document corpus actually grounds it for this real service, so the system correctly declined to resolve rather than cite an inapplicable runbook."
+  }
+}

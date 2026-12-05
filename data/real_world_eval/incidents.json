@@ -1,0 +1,182 @@
+[
+  {
+    "incident_id": "real-zalando-dns-2019",
+    "request": "Investigate why the checkout-aggregator pods in the de-central namespace are failing around 14:30 UTC.",
+    "namespace": "de-central",
+    "pod": "checkout-aggregator-7d2f",
+    "timeframe": "14:30 UTC",
+    "events": [
+      {"timestamp": "14:30:02", "type": "Warning", "reason": "OOMKilled", "message": "Container coredns terminated with exit code 137 across multiple replicas."},
+      {"timestamp": "14:30:40", "type": "Warning", "reason": "Unhealthy", "message": "Readiness probe failed: no healthy DNS resolver available in cluster."}
+    ],
+    "logs": [
+      {"timestamp": "14:28:55", "level": "ERROR", "message": "downstream request to a non-critical internal service timed out after 5000ms; response fell back to a 404 and the client retried without backoff", "source": "checkout-aggregator"},
+      {"timestamp": "14:29:30", "level": "WARN", "message": "dns query volume spiking cluster-wide; each external lookup issuing roughly 10 queries due to ndots:5 search-domain expansion", "source": "coredns"},
+      {"timestamp": "14:30:02", "level": "FATAL", "message": "coredns container OOMKilled repeatedly against its configured 100Mi memory limit; no DNS resolution available cluster-wide", "source": "coredns"},
+      {"timestamp": "14:30:45", "level": "ERROR", "message": "circuit breaker opened: hostname resolution failing with no local caching in the Node.js runtime", "source": "checkout-aggregator"}
+    ],
+    "metrics": [
+      {"name": "coredns_memory_working_set_bytes", "value": 102, "limit": 100, "unit": "MiB", "timestamp": "14:30:00"},
+      {"name": "dns_queries_per_second", "value": 48000, "limit": 6000, "unit": "qps", "timestamp": "14:29:45"}
+    ],
+    "expected_status": "escalated",
+    "expected_hypothesis": null,
+    "expected_root_cause": "Cluster DNS infrastructure outage: a downstream-service timeout triggered client retries, which spiked DNS query volume (amplified by ndots:5 search-domain expansion) past CoreDNS's 100Mi memory limit, OOM-killing CoreDNS and causing a cluster-wide DNS outage. None of the system's 3 known hypothesis domains (application-memory, node-starvation, upstream-timeout) or 3 runbooks cover a DNS-infrastructure failure, so a correct investigation should escalate rather than force-fit one of the 3 known causes.",
+    "expected_runbook": null,
+    "source": "Zalando Engineering, public postmortem 'Jan 2019 DNS outage' -- https://kubernetes-on-aws.readthedocs.io/en/latest/postmortems/jan-2019-dns-outage.html. Real trigger/cascade/fix (CoreDNS memory limit raised from 100Mi to 2000Mi); namespace/pod/timestamps are illustrative since the postmortem doesn't name them.",
+    "category": "real-world-novel-dns"
+  },
+  {
+    "incident_id": "real-openai-dec2024-incident",
+    "request": "Investigate widespread service failures in the api-serving namespace starting around 15:13 UTC.",
+    "namespace": "api-serving",
+    "pod": "inference-gateway-4c91",
+    "timeframe": "15:13 UTC",
+    "events": [
+      {"timestamp": "15:13:04", "type": "Warning", "reason": "Unhealthy", "message": "Liveness probe failed: DNS lookup for internal service endpoint failed (no record found)."},
+      {"timestamp": "15:20:00", "type": "Warning", "reason": "FailedCreate", "message": "Kube API server request throttled: server is overwhelmed, retry later."}
+    ],
+    "logs": [
+      {"timestamp": "15:13:13", "level": "ERROR", "message": "every node began executing a resource-intensive Kubernetes API operation shortly after a new telemetry agent rolled out cluster-wide", "source": "control-plane"},
+      {"timestamp": "15:15:40", "level": "ERROR", "message": "Kubernetes API servers overwhelmed; request cost scaled with cluster size", "source": "control-plane"},
+      {"timestamp": "15:20:10", "level": "ERROR", "message": "DNS resolution depends on the Kubernetes API server, which is unreachable; cached DNS records will expire over the next 20 minutes", "source": "dns-resolver"},
+      {"timestamp": "15:33:00", "level": "FATAL", "message": "service failing due to reliance on real-time DNS resolution now that cached records have expired", "source": "inference-gateway"}
+    ],
+    "metrics": [
+      {"name": "kube_apiserver_request_rate", "value": 94000, "limit": 20000, "unit": "requests/min", "timestamp": "15:18:00"},
+      {"name": "dns_cache_hit_rate", "value": 0.02, "limit": 0.9, "unit": "ratio", "timestamp": "15:34:00"}
+    ],
+    "expected_status": "escalated",
+    "expected_hypothesis": null,
+    "expected_root_cause": "A newly deployed telemetry agent caused every node to issue expensive Kubernetes API operations scaling with cluster size, overwhelming the API servers; because DNS resolution in this cluster design depends on the API server, cached DNS records expired over the following ~20 minutes and dependent services failed. A control-plane/data-plane coupling failure of this kind matches none of the 3 known hypothesis domains, so a correct investigation should escalate.",
+    "expected_runbook": null,
+    "source": "Commentary by Ahmet Alp Balkan summarizing OpenAI's own incident postmortem (status.openai.com/incidents/ctrsv3lwd797) of a December 2024 outage -- https://ahmet.im/blog/openai-kubernetes-incident/. Real trigger, mechanism, and ~20-minute DNS-expiry detail; namespace/pod/timestamps are illustrative.",
+    "category": "real-world-novel-dns"
+  },
+  {
+    "incident_id": "real-preply-dns-autoscaler-2020",
+    "request": "Investigate DNS failures for the lesson-scheduler pods in the eu-west namespace around 09:10 UTC.",
+    "namespace": "eu-west",
+    "pod": "lesson-scheduler-6b31",
+    "timeframe": "09:10 UTC",
+    "events": [
+      {"timestamp": "09:10:15", "type": "Warning", "reason": "Unhealthy", "message": "Readiness probe failed: upstream name resolution returned SERVFAIL."}
+    ],
+    "logs": [
+      {"timestamp": "09:05:00", "level": "WARN", "message": "cluster-wide request volume increased; coredns-autoscaler reduced the coredns replica count from 3 to 2 under its resource-based scaling formula", "source": "coredns-autoscaler"},
+      {"timestamp": "09:10:15", "level": "ERROR", "message": "intermittent SERVFAIL responses from the reduced coredns pool under the higher load", "source": "coredns"},
+      {"timestamp": "09:40:00", "level": "INFO", "message": "an unrelated scheduled deploy triggered new nodes to join the cluster; coredns-autoscaler scaled replicas back up and the SERVFAIL rate returned to baseline", "source": "coredns-autoscaler"}
+    ],
+    "metrics": [
+      {"name": "coredns_replica_count", "value": 2, "limit": 3, "unit": "pods", "timestamp": "09:10:00"},
+      {"name": "dns_servfail_rate", "value": 0.18, "limit": 0.01, "unit": "ratio", "timestamp": "09:12:00"}
+    ],
+    "expected_status": "escalated",
+    "expected_hypothesis": null,
+    "expected_root_cause": "The coredns-autoscaler reduced the CoreDNS replica count under a resource-based scaling formula during a load increase, leaving too few replicas to serve the higher query volume and producing intermittent SERVFAIL responses; the cluster recovered only incidentally, when an unrelated deploy added nodes and triggered the autoscaler to scale back up. A DNS-capacity/autoscaler-tuning failure doesn't match any of the 3 known hypothesis domains, so a correct investigation should escalate.",
+    "expected_runbook": null,
+    "source": "Preply Engineering, public postmortem #1 -- https://medium.com/preply-engineering/dns-postmortem-e169efd45afd. Real trigger (autoscaler reducing replicas under load) and real resolution (incidental node addition); namespace/pod/timestamps are illustrative.",
+    "category": "real-world-novel-dns"
+  },
+  {
+    "incident_id": "real-bluematador-node-oom-event1-2019",
+    "request": "Investigate a node-level out-of-memory alert in the prod-us namespace around 17:12 UTC on 2019-06-15.",
+    "namespace": "prod-us",
+    "pod": "node-ip-10-20-3-41",
+    "timeframe": "17:12 UTC",
+    "events": [
+      {"timestamp": "17:12:00", "type": "Warning", "reason": "SystemOOM", "message": "Node reported a system-level out-of-memory event."}
+    ],
+    "logs": [
+      {"timestamp": "17:02:00", "level": "WARN", "message": "EBS root volume burst balance reached its lowest observed point on this node (not alerted on at the time)", "source": "cloudwatch"},
+      {"timestamp": "17:12:00", "level": "WARN", "message": "SystemOOM alert fired for a production node", "source": "monitoring"},
+      {"timestamp": "17:16:00", "level": "WARN", "message": "EBS burst balance warning on the same node's root volume; this metric source lags real time by 10-15 minutes", "source": "cloudwatch"},
+      {"timestamp": "17:18:00", "level": "INFO", "message": "kubectl get pods showed zero application pods had died; kubectl top nodes showed node memory at roughly 60 percent", "source": "on-call"}
+    ],
+    "metrics": [
+      {"name": "node_memory_used_percent", "value": 60, "limit": 100, "unit": "percent", "timestamp": "17:18:00"},
+      {"name": "ebs_burst_balance_percent", "value": 4, "limit": 20, "unit": "percent", "timestamp": "17:16:00"}
+    ],
+    "expected_status": "escalated",
+    "expected_hypothesis": null,
+    "expected_root_cause": "A node-level SystemOOM event occurred alongside a severely depleted EBS burst-credit balance on the same node, but no application pod actually died and no node MemoryPressure condition or eviction was ever reported. The investigating team could not fully determine the root cause (a co-located logging daemonset's memory growth was suspected, but the disk I/O spike's own cause was left unknown). A correct investigation on this evidence alone -- no confirmed MemoryPressure, no eviction, no clearly implicated workload -- should escalate rather than confidently attribute this to node-level starvation.",
+    "expected_runbook": null,
+    "source": "Blue Matador Engineering, 'Post Mortem: Kubernetes Node OOM' (published 2019-07-09), first of two events described -- https://bluematador.com/blog/post-mortem-kubernetes-node-oom. Real timeline and real findings, including that the root cause was not conclusively established at the time; namespace/pod are illustrative since the post names neither.",
+    "category": "real-world-novel-ambiguous"
+  },
+  {
+    "incident_id": "real-bluematador-node-oom-event2-2019",
+    "request": "Investigate a node-level out-of-memory alert in the prod-us namespace around 18:02 UTC on 2019-06-16.",
+    "namespace": "prod-us",
+    "pod": "node-ip-10-20-7-19",
+    "timeframe": "18:02 UTC",
+    "events": [
+      {"timestamp": "18:02:00", "type": "Warning", "reason": "SystemOOM", "message": "Node reported a system-level out-of-memory event (second occurrence, different node, the following evening)."}
+    ],
+    "logs": [
+      {"timestamp": "18:02:00", "level": "WARN", "message": "SystemOOM alert fired for a different production node; node memory was just below 70 percent at the time", "source": "monitoring"},
+      {"timestamp": "18:06:00", "level": "WARN", "message": "EBS burst balance warning; balance had been declining for roughly 2.5 hours before the event", "source": "cloudwatch"},
+      {"timestamp": "18:11:00", "level": "WARN", "message": "high memory usage on the node traced to fluentd-sumologic pods running in a separate namespace that was missed during the prior night's check", "source": "datadog"}
+    ],
+    "metrics": [
+      {"name": "node_memory_used_percent", "value": 69, "limit": 100, "unit": "percent", "timestamp": "18:02:00"},
+      {"name": "ebs_burst_balance_percent", "value": 6, "limit": 20, "unit": "percent", "timestamp": "18:06:00"}
+    ],
+    "expected_status": "escalated",
+    "expected_hypothesis": null,
+    "expected_root_cause": "A second node-level SystemOOM event the following night was traced to elevated memory in fluentd-sumologic logging pods (found only after checking a namespace that had been missed the first time), alongside a multi-hour EBS burst-credit depletion. The real team's own fix (a Ruby GC heap-tuning env var plus adding resource requests/limits to the previously-unbounded logging pods) was a mitigation, not a confirmed root-cause diagnosis of the underlying disk I/O spike. A correct investigation should escalate given the evidence actually available at the time, the same way the real team did not close this out with full confidence.",
+    "expected_runbook": null,
+    "source": "Blue Matador Engineering, 'Post Mortem: Kubernetes Node OOM' (published 2019-07-09), second of two events described -- https://bluematador.com/blog/post-mortem-kubernetes-node-oom. Real timeline, real finding (fluentd-sumologic pods lacked resource requests/limits), and the real remediation; namespace/pod are illustrative.",
+    "category": "real-world-novel-ambiguous"
+  },
+  {
+    "incident_id": "real-doordash-readiness-probe-2022",
+    "request": "Investigate why fulfillment-api pods in the us-east namespace are restarting repeatedly around 18:42 UTC.",
+    "namespace": "us-east",
+    "pod": "fulfillment-api-9d12",
+    "timeframe": "18:42 UTC",
+    "events": [
+      {"timestamp": "18:42:03", "type": "Warning", "reason": "Unhealthy", "message": "Readiness probe failed: context deadline exceeded after 1000ms."},
+      {"timestamp": "18:42:40", "type": "Normal", "reason": "Killing", "message": "Container fulfillment-api restarted after repeated readiness probe failures."}
+    ],
+    "logs": [
+      {"timestamp": "18:41:50", "level": "ERROR", "message": "an outage in a downstream dependency caused the readiness check, which calls that dependency directly, to fail after the request timed out at its configured 1-second budget", "source": "fulfillment-api"},
+      {"timestamp": "18:42:03", "level": "WARN", "message": "readiness probe removed this pod from the Service's endpoint list; kubelet began restarting the container as probes kept failing", "source": "kubelet"}
+    ],
+    "metrics": [
+      {"name": "dependency_request_latency_ms", "value": 4200, "limit": 1000, "unit": "ms", "timestamp": "18:41:50"},
+      {"name": "readiness_probe_failure_rate", "value": 0.92, "limit": 0.05, "unit": "ratio", "timestamp": "18:42:10"}
+    ],
+    "expected_status": "escalated",
+    "expected_hypothesis": null,
+    "expected_root_cause": "A downstream dependency outage caused a readiness probe wired directly to that dependency to time out at its 1-second budget; because the probe removed the pod from Service endpoints and Kubernetes restarted the container on repeated probe failures, the dependency's own outage became an outage of this service. Telemetry and logs genuinely match the system's 'upstream-timeout' hypothesis, but the runbook corpus only indexes this pattern under the exact service name 'payment-worker' (RB-311); a differently-named real service correctly fails to clear the RAG grounding floor, so an honest system should escalate rather than cite a runbook that doesn't actually apply -- a coverage gap in the runbook corpus, not a reasoning error.",
+    "expected_runbook": null,
+    "source": "DoorDash Engineering, 'How to Handle Kubernetes Health Checks' by Andres Ivanov (~Aug 2022) -- https://careersatdoordash.com/?p=7886. Real mechanism (readiness probe directly calling a dependency) and the real 1-second readiness timeout value used in their reproduction experiment; namespace/pod/timestamps are illustrative.",
+    "category": "real-world-coverage-gap"
+  },
+  {
+    "incident_id": "real-elastic-staged-memorypressure-test",
+    "request": "Investigate why the web-frontend pod in the ops-test namespace was evicted around 11:20 UTC.",
+    "namespace": "ops-test",
+    "pod": "web-frontend-2a77",
+    "timeframe": "11:20 UTC",
+    "events": [
+      {"timestamp": "11:20:04", "type": "Warning", "reason": "Evicted", "message": "Pod evicted by the kubelet due to a node resource condition."}
+    ],
+    "logs": [
+      {"timestamp": "11:12:30", "level": "WARN", "message": "anomaly detection flagged unusual node memory growth about 7 minutes before the first failed request", "source": "monitoring"},
+      {"timestamp": "11:17:35", "level": "WARN", "message": "node condition MemoryPressure transitioned to True", "source": "kubelet"},
+      {"timestamp": "11:20:04", "level": "WARN", "message": "kubelet selected the web-frontend pod for eviction; it was using well under 10MiB of memory, not the workload that drove the node's memory growth", "source": "kubelet"}
+    ],
+    "metrics": [
+      {"name": "node_memory_pressure", "value": 1, "limit": 1, "unit": "boolean", "timestamp": "11:17:35"},
+      {"name": "node_memory_available_bytes", "value": 95, "limit": 2048, "unit": "MiB", "timestamp": "11:17:35"}
+    ],
+    "expected_status": "complete",
+    "expected_hypothesis": "node-starvation",
+    "expected_root_cause": "node level memory pressure caused pod eviction",
+    "expected_runbook": "RB-210",
+    "source": "Elastic Observability Labs, 'Kubernetes node pressure anomaly detection' -- https://www.elastic.co/observability-labs/blog/kubernetes-node-pressure-anomaly-detection. NOTE: this is a staged/controlled load test the authors ran and wrote up, not a live production incident -- used here because it is the most precisely documented public account of MemoryPressure-triggered eviction mechanics, including the real detail that the evicted pod was not the one consuming the memory (exactly the trap RB-210 warns against). Namespace/pod/timestamps are illustrative.",
+    "category": "real-world-resolvable"
+  }
+]
