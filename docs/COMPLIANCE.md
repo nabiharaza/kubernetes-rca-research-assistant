@@ -1,9 +1,9 @@
 # Compliance map: spec -> implementation
 
-This is my own working checklist against the two source-of-truth documents you provided:
+This is my own working checklist against the two source-of-truth documents you provided, both preserved verbatim in [docs/spec/](spec/):
 
-- `capstone_agent_build_specification_guardrails_checkpoints_1_1_6_1.md` ("Strict Build Specification")
-- `README.md` ("SRE Research Assistant — design spec the code must follow", with `[CP1.1]`-`[CP6.1]` citations)
+- [`docs/spec/capstone_agent_build_specification_guardrails_checkpoints_1_1_6_1.md`](spec/capstone_agent_build_specification_guardrails_checkpoints_1_1_6_1.md) ("Strict Build Specification")
+- [`docs/spec/assignment-brief.md`](spec/assignment-brief.md) ("SRE Research Assistant — design spec the code must follow", with `[CP1.1]`-`[CP6.1]` citations)
 
 Every numeric parameter and architectural commitment in those two files is tracked below against the actual code, so future changes to this repo can be checked against it instead of re-deriving the spec from the checkpoints each time. Where the two source documents left something open (their own "Inconsistencies / open choices" section), the choice I made is recorded with its rationale, not silently decided.
 

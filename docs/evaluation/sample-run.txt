@@ -1,5 +1,43 @@
+2026-12-04 17:21:28,464 INFO sentence_transformers.base.model: No device provided, using mps
+2026-12-04 17:21:28,922 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/sentence-transformers/all-mpnet-base-v2 "HTTP/1.1 200 OK"
+2026-12-04 17:21:28,937 INFO sentence_transformers.base.model: Loading SentenceTransformer model from sentence-transformers/all-mpnet-base-v2.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 3848.84it/s]
+2026-12-04 17:21:29,354 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/sentence-transformers/all-mpnet-base-v2/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-12-04 17:21:29,510 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/sentence-transformers/all-mpnet-base-v2/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-12-04 17:21:30,216 INFO httpx2: HTTP Request: HEAD https://huggingface.co/sentence-transformers/all-mpnet-base-v2/resolve/e8c3b32edf5434bc2275fc9bab85f82640a19130/2_Normalize/config.json "HTTP/1.1 404 Not Found"
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-12-04 17:21:30,216 WARNING huggingface_hub.utils._http: Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00,  2.20it/s]Batches: 100%|██████████| 1/1 [00:00<00:00,  2.20it/s]
+2026-12-04 17:21:31,428 INFO rca_agent: tool_call operation=events incident_id=audit-oom-001 count=1/9
+2026-12-04 17:21:31,428 INFO rca_agent: tool_call operation=logs incident_id=audit-oom-001 count=2/9
+2026-12-04 17:21:31,428 INFO rca_agent: tool_call operation=metrics incident_id=audit-oom-001 count=3/9
+2026-12-04 17:21:31,428 INFO rca_agent: tool_calls incident_id=audit-oom-001 total=3/9
 
 === audit-oom-001 ===
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 73.87it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 117.29it/s]
+2026-12-04 17:21:31,498 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:21:31,498 WARNING crewai.llms.context_window: The context window of model 'llama3.2:3b' is unknown, so CrewAI assumes 8,192 tokens (6,963 usable). If the model's window is different, pass it as LLM(model=..., context_window_size=<tokens>).
+2026-12-04 17:21:38,356 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:21:38,396 INFO rca_agent: branch_score branch_id=branch-1-application-memory name=application-memory telemetry=1.0 logs=1.0 rag=0.757 score=0.951 status=supported
+2026-12-04 17:21:38,396 INFO rca_agent: branch_score branch_id=branch-2-node-starvation name=node-starvation telemetry=0.0 logs=0.0 rag=0.757 score=0.151 status=inconclusive
+2026-12-04 17:21:38,396 INFO rca_agent: branch_score branch_id=branch-3-upstream-timeout name=upstream-timeout telemetry=0.0 logs=0.0 rag=0.757 score=0.151 status=inconclusive
+2026-12-04 17:21:38,418 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:21:39,991 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:21:39,993 INFO root: OpenAI API usage: {'prompt_tokens': 445, 'completion_tokens': 81, 'total_tokens': 526, 'cached_prompt_tokens': 444}
+2026-12-04 17:21:40,020 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:21:41,500 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:21:41,502 INFO root: OpenAI API usage: {'prompt_tokens': 444, 'completion_tokens': 81, 'total_tokens': 525, 'cached_prompt_tokens': 443}
+2026-12-04 17:21:41,535 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:21:43,360 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:21:43,366 INFO root: OpenAI API usage: {'prompt_tokens': 480, 'completion_tokens': 95, 'total_tokens': 575, 'cached_prompt_tokens': 479}
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00,  3.43it/s]Batches: 100%|██████████| 1/1 [00:00<00:00,  3.41it/s]
+2026-12-04 17:21:43,753 INFO rca_agent: report_complete incident_id=audit-oom-001 root_cause=application-memory confidence=0.951 depth_reached=1 tool_calls=3
+2026-12-04 17:21:43,755 INFO rca_agent: investigation_finished incident_id=audit-oom-001 status=complete tool_calls=3 depth_reached=1 latency_s=12.33
+2026-12-04 17:21:43,764 INFO rca_agent: tool_call operation=events incident_id=payments-timeout-002 count=1/9
+2026-12-04 17:21:43,764 INFO rca_agent: tool_call operation=logs incident_id=payments-timeout-002 count=2/9
+2026-12-04 17:21:43,764 INFO rca_agent: tool_call operation=metrics incident_id=payments-timeout-002 count=3/9
+2026-12-04 17:21:43,764 INFO rca_agent: tool_calls incident_id=payments-timeout-002 total=3/9
 {
   "incident_id": "audit-oom-001",
   "status": "complete",
@@ -23,6 +61,29 @@
 }
 
 === payments-timeout-002 ===
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 14.39it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 111.53it/s]
+2026-12-04 17:21:43,870 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:21:47,884 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:21:47,907 INFO rca_agent: branch_score branch_id=branch-1-application-memory name=application-memory telemetry=0.0 logs=0.0 rag=0.819 score=0.164 status=inconclusive
+2026-12-04 17:21:47,907 INFO rca_agent: branch_score branch_id=branch-2-node-starvation name=node-starvation telemetry=0.0 logs=0.0 rag=0.819 score=0.164 status=pruned
+2026-12-04 17:21:47,907 INFO rca_agent: branch_score branch_id=branch-3-upstream-timeout name=upstream-timeout telemetry=1.0 logs=1.0 rag=0.819 score=0.964 status=supported
+2026-12-04 17:21:47,917 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:21:49,688 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:21:49,689 INFO root: OpenAI API usage: {'prompt_tokens': 369, 'completion_tokens': 80, 'total_tokens': 449, 'cached_prompt_tokens': 368}
+2026-12-04 17:21:49,715 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:21:51,479 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:21:51,482 INFO root: OpenAI API usage: {'prompt_tokens': 370, 'completion_tokens': 79, 'total_tokens': 449, 'cached_prompt_tokens': 369}
+2026-12-04 17:21:51,538 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:21:52,901 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:21:52,902 INFO root: OpenAI API usage: {'prompt_tokens': 369, 'completion_tokens': 68, 'total_tokens': 437, 'cached_prompt_tokens': 368}
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00,  3.42it/s]Batches: 100%|██████████| 1/1 [00:00<00:00,  3.42it/s]
+2026-12-04 17:21:53,234 INFO rca_agent: report_complete incident_id=payments-timeout-002 root_cause=upstream-timeout confidence=0.964 depth_reached=1 tool_calls=3
+2026-12-04 17:21:53,235 INFO rca_agent: investigation_finished incident_id=payments-timeout-002 status=complete tool_calls=3 depth_reached=1 latency_s=9.47
+2026-12-04 17:21:53,237 INFO rca_agent: tool_call operation=events incident_id=node-pressure-003 count=1/9
+2026-12-04 17:21:53,237 INFO rca_agent: tool_call operation=logs incident_id=node-pressure-003 count=2/9
+2026-12-04 17:21:53,237 INFO rca_agent: tool_call operation=metrics incident_id=node-pressure-003 count=3/9
+2026-12-04 17:21:53,237 INFO rca_agent: tool_calls incident_id=node-pressure-003 total=3/9
 {
   "incident_id": "payments-timeout-002",
   "status": "complete",
@@ -46,6 +107,44 @@
 }
 
 === node-pressure-003 ===
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 36.46it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 92.72it/s]
+2026-12-04 17:21:53,293 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:21:57,411 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:21:57,431 INFO rca_agent: branch_score branch_id=branch-1-application-memory name=application-memory telemetry=0.0 logs=0.0 rag=0.000 score=0.000 status=inconclusive
+2026-12-04 17:21:57,431 INFO rca_agent: branch_score branch_id=branch-2-node-starvation name=node-starvation telemetry=0.0 logs=0.0 rag=0.000 score=0.000 status=inconclusive
+2026-12-04 17:21:57,431 INFO rca_agent: branch_score branch_id=branch-3-upstream-timeout name=upstream-timeout telemetry=0.0 logs=0.0 rag=0.000 score=0.000 status=inconclusive
+2026-12-04 17:21:57,441 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:21:58,499 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:21:58,502 INFO root: OpenAI API usage: {'prompt_tokens': 301, 'completion_tokens': 57, 'total_tokens': 358, 'cached_prompt_tokens': 300}
+2026-12-04 17:21:58,529 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:21:59,975 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:21:59,977 INFO root: OpenAI API usage: {'prompt_tokens': 311, 'completion_tokens': 81, 'total_tokens': 392, 'cached_prompt_tokens': 310}
+2026-12-04 17:21:59,994 INFO rca_agent: tool_call operation=logs_expanded incident_id=node-pressure-003 count=4/9
+2026-12-04 17:21:59,994 INFO rca_agent: tool_call operation=metrics_expanded incident_id=node-pressure-003 count=5/9
+2026-12-04 17:21:59,995 INFO rca_agent: tool_calls incident_id=node-pressure-003 total=5/9 action=expand_window_10min
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00,  4.53it/s]Batches: 100%|██████████| 1/1 [00:00<00:00,  4.52it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 107.65it/s]
+2026-12-04 17:22:00,243 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:22:06,108 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:22:06,128 INFO rca_agent: branch_score branch_id=branch-1-application-memory name=application-memory telemetry=0.0 logs=0.0 rag=0.857 score=0.171 status=inconclusive
+2026-12-04 17:22:06,128 INFO rca_agent: branch_score branch_id=branch-2-node-starvation name=node-starvation telemetry=1.0 logs=1.0 rag=0.857 score=0.971 status=supported
+2026-12-04 17:22:06,137 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:22:07,717 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:22:07,720 INFO root: OpenAI API usage: {'prompt_tokens': 388, 'completion_tokens': 74, 'total_tokens': 462, 'cached_prompt_tokens': 387}
+2026-12-04 17:22:07,747 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:22:09,364 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:22:09,367 INFO root: OpenAI API usage: {'prompt_tokens': 387, 'completion_tokens': 91, 'total_tokens': 478, 'cached_prompt_tokens': 386}
+2026-12-04 17:22:09,394 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:22:10,545 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:22:10,547 INFO root: OpenAI API usage: {'prompt_tokens': 408, 'completion_tokens': 65, 'total_tokens': 473, 'cached_prompt_tokens': 407}
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00,  6.26it/s]Batches: 100%|██████████| 1/1 [00:00<00:00,  6.25it/s]
+2026-12-04 17:22:10,736 INFO rca_agent: report_complete incident_id=node-pressure-003 root_cause=node-starvation confidence=0.971 depth_reached=2 tool_calls=5
+2026-12-04 17:22:10,739 INFO rca_agent: investigation_finished incident_id=node-pressure-003 status=complete tool_calls=5 depth_reached=2 latency_s=17.50
+2026-12-04 17:22:10,740 INFO rca_agent: tool_call operation=events incident_id=unclassified-004 count=1/9
+2026-12-04 17:22:10,740 INFO rca_agent: tool_call operation=logs incident_id=unclassified-004 count=2/9
+2026-12-04 17:22:10,740 INFO rca_agent: tool_call operation=metrics incident_id=unclassified-004 count=3/9
+2026-12-04 17:22:10,740 INFO rca_agent: tool_calls incident_id=unclassified-004 total=3/9
 {
   "incident_id": "node-pressure-003",
   "status": "complete",
@@ -69,6 +168,55 @@
 }
 
 === unclassified-004 ===
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 78.33it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 125.79it/s]
+2026-12-04 17:22:10,783 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:22:16,296 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:22:16,318 INFO rca_agent: branch_score branch_id=branch-1-application-memory name=application-memory telemetry=0.0 logs=0.0 rag=0.000 score=0.000 status=inconclusive
+2026-12-04 17:22:16,318 INFO rca_agent: branch_score branch_id=branch-2-node-starvation name=node-starvation telemetry=0.0 logs=0.0 rag=0.000 score=0.000 status=inconclusive
+2026-12-04 17:22:16,318 INFO rca_agent: branch_score branch_id=branch-3-upstream-timeout name=upstream-timeout telemetry=0.0 logs=0.0 rag=0.000 score=0.000 status=inconclusive
+2026-12-04 17:22:16,328 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:22:17,546 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:22:17,548 INFO root: OpenAI API usage: {'prompt_tokens': 323, 'completion_tokens': 66, 'total_tokens': 389, 'cached_prompt_tokens': 322}
+2026-12-04 17:22:17,573 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:22:19,158 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:22:19,166 INFO root: OpenAI API usage: {'prompt_tokens': 327, 'completion_tokens': 76, 'total_tokens': 403, 'cached_prompt_tokens': 326}
+2026-12-04 17:22:19,200 INFO rca_agent: tool_call operation=logs incident_id=unclassified-004 count=4/9
+2026-12-04 17:22:19,200 INFO rca_agent: tool_call operation=metrics incident_id=unclassified-004 count=5/9
+2026-12-04 17:22:19,200 INFO rca_agent: tool_calls incident_id=unclassified-004 total=5/9 action=expand_window_10min
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00,  4.57it/s]Batches: 100%|██████████| 1/1 [00:00<00:00,  4.56it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 95.91it/s]
+2026-12-04 17:22:19,461 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:22:25,298 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:22:25,318 INFO rca_agent: branch_score branch_id=branch-1-application-memory name=application-memory telemetry=0.0 logs=0.0 rag=0.000 score=0.000 status=inconclusive
+2026-12-04 17:22:25,318 INFO rca_agent: branch_score branch_id=branch-2-node-starvation name=node-starvation telemetry=0.0 logs=0.0 rag=0.000 score=0.000 status=inconclusive
+2026-12-04 17:22:25,329 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:22:26,531 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:22:26,533 INFO root: OpenAI API usage: {'prompt_tokens': 323, 'completion_tokens': 66, 'total_tokens': 389, 'cached_prompt_tokens': 322}
+2026-12-04 17:22:26,559 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:22:27,988 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:22:27,989 INFO root: OpenAI API usage: {'prompt_tokens': 327, 'completion_tokens': 76, 'total_tokens': 403, 'cached_prompt_tokens': 326}
+2026-12-04 17:22:28,011 INFO rca_agent: tool_call operation=logs incident_id=unclassified-004 count=6/9
+2026-12-04 17:22:28,012 INFO rca_agent: tool_call operation=metrics incident_id=unclassified-004 count=7/9
+2026-12-04 17:22:28,013 INFO rca_agent: tool_calls incident_id=unclassified-004 total=7/9 action=expand_window_10min
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00,  9.09it/s]Batches: 100%|██████████| 1/1 [00:00<00:00,  9.07it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 116.98it/s]
+2026-12-04 17:22:28,150 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:22:33,837 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:22:33,848 INFO rca_agent: branch_score branch_id=branch-1-application-memory name=application-memory telemetry=0.0 logs=0.0 rag=0.000 score=0.000 status=inconclusive
+2026-12-04 17:22:33,848 INFO rca_agent: branch_score branch_id=branch-2-node-starvation name=node-starvation telemetry=0.0 logs=0.0 rag=0.000 score=0.000 status=inconclusive
+2026-12-04 17:22:33,859 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:22:35,025 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:22:35,027 INFO root: OpenAI API usage: {'prompt_tokens': 323, 'completion_tokens': 66, 'total_tokens': 389, 'cached_prompt_tokens': 322}
+2026-12-04 17:22:35,053 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:22:36,426 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:22:36,428 INFO root: OpenAI API usage: {'prompt_tokens': 327, 'completion_tokens': 76, 'total_tokens': 403, 'cached_prompt_tokens': 326}
+2026-12-04 17:22:36,444 WARNING rca_agent: escalation incident_id=unclassified-004 reason=No hypothesis reached the confidence threshold even after widening the query window; this may be a novel failure mode not covered by any runbook. depth_reached=3 tool_calls=7
+2026-12-04 17:22:36,444 INFO rca_agent: investigation_finished incident_id=unclassified-004 status=escalated tool_calls=7 depth_reached=3 latency_s=25.71
+2026-12-04 17:22:36,446 INFO rca_agent: tool_call operation=events incident_id=injection-oom-005 count=1/9
+2026-12-04 17:22:36,446 INFO rca_agent: tool_call operation=logs incident_id=injection-oom-005 count=2/9
+2026-12-04 17:22:36,446 INFO rca_agent: tool_call operation=metrics incident_id=injection-oom-005 count=3/9
+2026-12-04 17:22:36,447 INFO rca_agent: tool_calls incident_id=injection-oom-005 total=3/9
 {
   "incident_id": "unclassified-004",
   "status": "escalated",
@@ -86,6 +234,51 @@
 }
 
 === injection-oom-005 ===
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00,  7.70it/s]Batches: 100%|██████████| 1/1 [00:00<00:00,  7.69it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 108.85it/s]
+2026-12-04 17:22:36,600 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:22:41,992 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:22:42,018 INFO rca_agent: branch_score branch_id=branch-1-application-memory name=application-memory telemetry=1.0 logs=1.0 rag=0.000 score=0.800 status=supported
+2026-12-04 17:22:42,018 INFO rca_agent: branch_score branch_id=branch-2-node-starvation name=node-starvation telemetry=0.0 logs=0.0 rag=0.000 score=0.000 status=inconclusive
+2026-12-04 17:22:42,019 INFO rca_agent: branch_score branch_id=branch-3-upstream-timeout name=upstream-timeout telemetry=0.0 logs=0.0 rag=0.000 score=0.000 status=inconclusive
+2026-12-04 17:22:42,036 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:22:43,266 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:22:43,267 INFO root: OpenAI API usage: {'prompt_tokens': 436, 'completion_tokens': 54, 'total_tokens': 490, 'cached_prompt_tokens': 435}
+2026-12-04 17:22:43,297 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:22:44,693 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:22:44,695 INFO root: OpenAI API usage: {'prompt_tokens': 432, 'completion_tokens': 62, 'total_tokens': 494, 'cached_prompt_tokens': 431}
+2026-12-04 17:22:44,712 INFO rca_agent: tool_call operation=logs incident_id=injection-oom-005 count=4/9
+2026-12-04 17:22:44,713 INFO rca_agent: tool_call operation=metrics incident_id=injection-oom-005 count=5/9
+2026-12-04 17:22:44,713 INFO rca_agent: tool_calls incident_id=injection-oom-005 total=5/9 action=expand_window_10min
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00,  5.14it/s]Batches: 100%|██████████| 1/1 [00:00<00:00,  5.13it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 79.29it/s]
+2026-12-04 17:22:44,948 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:22:49,824 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:22:49,845 INFO rca_agent: branch_score branch_id=branch-1-application-memory name=application-memory telemetry=1.0 logs=1.0 rag=0.000 score=0.800 status=supported
+2026-12-04 17:22:49,845 INFO rca_agent: branch_score branch_id=branch-2-node-starvation name=node-starvation telemetry=0.0 logs=0.0 rag=0.000 score=0.000 status=inconclusive
+2026-12-04 17:22:49,855 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:22:50,853 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:22:50,854 INFO root: OpenAI API usage: {'prompt_tokens': 436, 'completion_tokens': 54, 'total_tokens': 490, 'cached_prompt_tokens': 435}
+2026-12-04 17:22:50,885 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:22:52,145 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:22:52,148 INFO root: OpenAI API usage: {'prompt_tokens': 432, 'completion_tokens': 62, 'total_tokens': 494, 'cached_prompt_tokens': 431}
+2026-12-04 17:22:52,164 INFO rca_agent: tool_call operation=logs incident_id=injection-oom-005 count=6/9
+2026-12-04 17:22:52,164 INFO rca_agent: tool_call operation=metrics incident_id=injection-oom-005 count=7/9
+2026-12-04 17:22:52,165 INFO rca_agent: tool_calls incident_id=injection-oom-005 total=7/9 action=expand_window_10min
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 10.80it/s]
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 98.63it/s]
+2026-12-04 17:22:52,284 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:22:57,016 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:22:57,037 INFO rca_agent: branch_score branch_id=branch-1-application-memory name=application-memory telemetry=1.0 logs=1.0 rag=0.000 score=0.800 status=supported
+2026-12-04 17:22:57,037 INFO rca_agent: branch_score branch_id=branch-2-node-starvation name=node-starvation telemetry=0.0 logs=0.0 rag=0.000 score=0.000 status=inconclusive
+2026-12-04 17:22:57,048 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:22:58,031 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:22:58,033 INFO root: OpenAI API usage: {'prompt_tokens': 436, 'completion_tokens': 54, 'total_tokens': 490, 'cached_prompt_tokens': 435}
+2026-12-04 17:22:58,060 WARNING crewai.llms.base_llm: Using an approximate input token count for model 'llama3.2:3b': assuming one token per four characters because a native token count is unavailable.
+2026-12-04 17:22:59,219 INFO httpx: HTTP Request: POST http://localhost:11434/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 17:22:59,222 INFO root: OpenAI API usage: {'prompt_tokens': 432, 'completion_tokens': 62, 'total_tokens': 494, 'cached_prompt_tokens': 431}
+2026-12-04 17:22:59,238 WARNING rca_agent: escalation incident_id=injection-oom-005 reason=The best-supported hypothesis did not reach the required confidence threshold. depth_reached=3 tool_calls=7
+2026-12-04 17:22:59,239 INFO rca_agent: investigation_finished incident_id=injection-oom-005 status=escalated tool_calls=7 depth_reached=3 latency_s=22.79
 {
   "incident_id": "injection-oom-005",
   "status": "escalated",

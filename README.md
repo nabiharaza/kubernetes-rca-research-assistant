@@ -27,41 +27,6 @@ Backend engineers, Site Reliability Engineers (SREs), and technical leads who ne
 
 Five CrewAI agents, orchestrated by a real LangGraph `StateGraph`. The diagram above is the top-level design; for the full walkthrough with parameters, scoring formulas, and the safety-guardrail panel, see [docs/architecture-diagram.html](docs/architecture-diagram.html).
 
-```text
-User request ("investigate audit pods in us-west around 02:00 UTC")
-        |
-        v
-  Incident Intake and Planning Agent  -- validates namespace/pod/timeframe, rejects malformed requests
-        |
-        v
-  Evidence Collection Agent  -- read-only: fetch_cluster_events / query_logs / query_metrics
-        |                      (narrows the window on a too-large payload; broadens the pod
-        |                       listing if the cluster query comes back empty)
-        v
-  SRE_Diagnostician (Hypothesis Research)  -- generates 3 hypotheses (CrewAI + local LLM,
-        |                                     falls back to a deterministic catalog on any
-        |                                     failure); grounds each in Chroma + sentence-
-        |                                     transformer RAG over the runbooks
-        v
-  Root_Cause_Auditor (Critic)  -- deterministic score = 0.4*telemetry + 0.4*logs + 0.2*RAG,
-        |                         plus a separate, explicitly-non-authoritative LLM
-        |                         "semantic alignment" rationale
-        v
-  beam = top 2 branches (ties broken by RAG similarity)
-        |
-  top branch score >= 0.85? --- yes --> Decision and Reporting Agent
-        |                                (phrases the report; never decides it)
-        no, and an INCONCLUSIVE (missing-telemetry) branch survives
-        |
-        v
-  widen the query window (+1 tool-call pair), depth += 1  -----------------.
-        |                                                                  |
-        '------------------------------------------------------------------'
-        (repeat, bounded by max_depth = 3 and max_tool_calls = 9)
-        |
-        v
-  no branch resolves by max depth --> escalate to a human, never guess
-```
 
 Every hypothesis branch owns its own copy of the evidence and retrieved runbook chunks — branch isolation keyed by `branch_id`, in-process today, with the same keyed-ledger shape a real MCP state server would hold (see [docs/COMPLIANCE.md](docs/COMPLIANCE.md) §8 for why MCP itself wasn't wired in literally).
 
@@ -99,6 +64,9 @@ docs/
   COMPLIANCE.md     Spec-to-implementation map (read this first if you're reviewing this project
                      against the capstone checkpoints)
   final-report.md   The full capstone write-up
+  spec/             The two source-of-truth assignment documents, preserved verbatim, that
+                     COMPLIANCE.md is checked against
+  images/           Diagrams embedded in this README and in docs/
   evaluation/       Saved evaluate.py / run_demo.py output, the large-scale evaluation
                      (bulk_results.json, charts/, large-scale-evaluation.md), and the real-world
                      validation (real_world_results.json, real-world-validation.md)
