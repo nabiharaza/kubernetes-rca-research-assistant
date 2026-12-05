@@ -13,6 +13,10 @@ import warnings
 
 os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
+# CrewAI's own telemetry: an unrelated "ephemeral execution traces" link/panel it
+# prints on stdout outside the logging system, so the logger suppression below can't
+# reach it. Must be set before a Crew is constructed.
+os.environ.setdefault("CREWAI_TRACING_ENABLED", "false")
 
 # These are the libraries' own internal execution tracing (CrewAI step logs, litellm/httpx
 # request logs, model-loading messages) -- none of it is this project's own code or logic.
