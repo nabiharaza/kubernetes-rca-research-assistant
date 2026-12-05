@@ -11,3 +11,9 @@ results/
 var/
 *.chroma/
 
+# Internal/working documents: kept locally, not published to the public repo.
+docs/COMPLIANCE.md
+docs/final-report.md
+docs/presentation-speaker-notes.md
+docs/spec/
+

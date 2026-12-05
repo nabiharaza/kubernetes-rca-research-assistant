@@ -1,5 +1,5 @@
 {
-  "generated_at_wall_s": 190.2,
+  "generated_at_wall_s": 177.2,
   "cases_evaluated": 7,
   "cases": [
     {
@@ -12,14 +12,14 @@
       "status_correct": true,
       "expected_hypothesis": null,
       "predicted_root_cause": null,
-      "root_cause_correct": true,
+      "root_cause_correct": null,
       "outcome": "correct_escalation",
-      "grounded": true,
+      "grounded": null,
       "confidence": 0.4,
       "evidence_citations": [],
       "depth_reached": 3,
       "tool_calls": 7,
-      "latency_s": 27.33,
+      "latency_s": 25.08,
       "summary": "Investigation requires human review because the available evidence is insufficient.",
       "limitations": [
         "The best-supported hypothesis did not reach the required confidence threshold."
@@ -35,14 +35,14 @@
       "status_correct": true,
       "expected_hypothesis": null,
       "predicted_root_cause": null,
-      "root_cause_correct": true,
+      "root_cause_correct": null,
       "outcome": "correct_escalation",
-      "grounded": true,
+      "grounded": null,
       "confidence": 0.0,
       "evidence_citations": [],
       "depth_reached": 3,
       "tool_calls": 7,
-      "latency_s": 29.24,
+      "latency_s": 28.2,
       "summary": "Investigation requires human review because the available evidence is insufficient.",
       "limitations": [
         "No hypothesis reached the confidence threshold even after widening the query window; this may be a novel failure mode not covered by any runbook."
@@ -58,14 +58,14 @@
       "status_correct": true,
       "expected_hypothesis": null,
       "predicted_root_cause": null,
-      "root_cause_correct": true,
+      "root_cause_correct": null,
       "outcome": "correct_escalation",
-      "grounded": true,
+      "grounded": null,
       "confidence": 0.0,
       "evidence_citations": [],
       "depth_reached": 3,
       "tool_calls": 7,
-      "latency_s": 29.19,
+      "latency_s": 29.17,
       "summary": "Investigation requires human review because the available evidence is insufficient.",
       "limitations": [
         "No hypothesis reached the confidence threshold even after widening the query window; this may be a novel failure mode not covered by any runbook."
@@ -81,14 +81,14 @@
       "status_correct": true,
       "expected_hypothesis": null,
       "predicted_root_cause": null,
-      "root_cause_correct": true,
+      "root_cause_correct": null,
       "outcome": "correct_escalation",
-      "grounded": true,
+      "grounded": null,
       "confidence": 0.0,
       "evidence_citations": [],
       "depth_reached": 3,
       "tool_calls": 7,
-      "latency_s": 32.57,
+      "latency_s": 28.21,
       "summary": "Investigation requires human review because the available evidence is insufficient.",
       "limitations": [
         "No hypothesis reached the confidence threshold even after widening the query window; this may be a novel failure mode not covered by any runbook."
@@ -104,14 +104,14 @@
       "status_correct": true,
       "expected_hypothesis": null,
       "predicted_root_cause": null,
-      "root_cause_correct": true,
+      "root_cause_correct": null,
       "outcome": "correct_escalation",
-      "grounded": true,
+      "grounded": null,
       "confidence": 0.0,
       "evidence_citations": [],
       "depth_reached": 3,
       "tool_calls": 7,
-      "latency_s": 34.38,
+      "latency_s": 28.07,
       "summary": "Investigation requires human review because the available evidence is insufficient.",
       "limitations": [
         "No hypothesis reached the confidence threshold even after widening the query window; this may be a novel failure mode not covered by any runbook."
@@ -127,14 +127,14 @@
       "status_correct": true,
       "expected_hypothesis": null,
       "predicted_root_cause": null,
-      "root_cause_correct": true,
+      "root_cause_correct": null,
       "outcome": "correct_escalation",
-      "grounded": true,
+      "grounded": null,
       "confidence": 0.8,
       "evidence_citations": [],
       "depth_reached": 3,
       "tool_calls": 7,
-      "latency_s": 23.88,
+      "latency_s": 24.5,
       "summary": "Investigation requires human review because the available evidence is insufficient.",
       "limitations": [
         "The best-supported hypothesis did not reach the required confidence threshold."
@@ -163,7 +163,7 @@
       ],
       "depth_reached": 1,
       "tool_calls": 3,
-      "latency_s": 13.62,
+      "latency_s": 14.0,
       "summary": "A pod was evicted by the kubelet with a node resource condition, and the node itself reported a MemoryPressure condition shortly before or during the eviction. Node allocatable memory was low, eviction events were logged against the node, and node-level pressure telemetry confirmed the condition independently of any single pod's own memory usage.",
       "limitations": [
         "Recommendation only; requires explicit human approval before any write operation."
@@ -183,7 +183,7 @@
     "status_accuracy_vs_expected": 1.0,
     "mean_confidence": 0.31,
     "mean_tool_calls": 6.43,
-    "mean_latency_s": 27.17,
+    "mean_latency_s": 25.32,
     "note": "n is small (7 cases, each adapted from a distinct cited public incident write-up) -- this is an honest, qualitative external check, not a statistically significant benchmark; contrast with the 164-case synthetic bulk suite in docs/evaluation/large-scale-evaluation.md, which measures generalization across surface variation of the system's own taxonomy, not across genuinely novel evidence. wrong_root_cause_rate is the metric that matters most: it stayed 0.0 here, meaning the system never confidently stated an incorrect cause on data nobody wrote to fit its runbook corpus. missed_resolution_safe cases are not reasoning failures -- they are cases where telemetry and logs correctly matched a known hypothesis but no runbook in the 3-document corpus actually grounds it for this real service, so the system correctly declined to resolve rather than cite an inapplicable runbook."
   }
 }

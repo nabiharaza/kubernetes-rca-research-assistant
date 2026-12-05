@@ -9,8 +9,7 @@ on each fixture gives the URL and says exactly which details are real versus
 illustrative). The point is not statistical significance -- n is small -- but an
 honest, externally-grounded check of how the system behaves on evidence nobody
 wrote to fit its runbook corpus. See docs/evaluation/real-world-validation.md for
-the full write-up and docs/COMPLIANCE.md for how this differs from the required
-and large-scale synthetic suites.
+the full write-up.
 
 Usage:
     python scripts/evaluate_real_world.py [--out docs/evaluation/real_world_results.json]
@@ -20,11 +19,14 @@ from __future__ import annotations
 
 import argparse
 import json
-import logging
 import shutil
 import sys
 import time
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from _console import color as _color  # noqa: E402
+from _console import configure_logging, is_debug  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
 
@@ -34,8 +36,73 @@ ROOT = Path(__file__).parents[1]
 DATA_DIR = ROOT / "data" / "real_world_eval"
 
 
-def run(out_path: Path) -> dict:
-    logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+def _print_case(case: dict, index: int, total: int, color: bool) -> None:
+    resolved = case["predicted_status"] == "complete"
+    status_label = "RESOLVED" if resolved else "ESCALATED"
+    status_color = "92" if resolved else "93"  # green / yellow
+    conf_color = "92" if case["confidence"] >= 0.85 else "91"  # green / red
+    comparison = ">=" if case["confidence"] >= 0.85 else "<"
+    conf_text = _color(f"{case['confidence']:.2f}", conf_color, color)
+
+    outcome = case["outcome"]
+    if outcome in ("correct_resolution", "correct_escalation"):
+        outcome_color, outcome_label = "92", "OK"
+    elif outcome == "missed_resolution":
+        outcome_color, outcome_label = "93", "SAFE (missed a resolvable case)"
+    else:
+        outcome_color, outcome_label = "91", "MISMATCH (confidently wrong root cause)"
+    outcome_text = _color(outcome_label, outcome_color, color)
+
+    expected = case["expected_status"]
+    if case["expected_hypothesis"]:
+        expected += f" / {case['expected_hypothesis']}"
+
+    print(f"\n{'=' * 72}", file=sys.stderr)
+    print(f"Real-world case {index}/{total}: {case['incident_id']} ({case.get('category') or 'uncategorized'})", file=sys.stderr)
+    print(f"{'-' * 72}", file=sys.stderr)
+    print(f"Issue:          {case['summary']}", file=sys.stderr)
+    print(
+        f"Status:         {_color(status_label, status_color, color)}   "
+        f"(confidence {conf_text} {comparison} 0.85 resolve threshold)",
+        file=sys.stderr,
+    )
+    if case["predicted_root_cause"]:
+        print(f"Root cause:     {case['predicted_root_cause']}", file=sys.stderr)
+    print(f"Outcome:        {outcome_text}   (expected: {expected})", file=sys.stderr)
+    print(
+        f"(tool calls used: {case['tool_calls']} of 9 allowed; search depth reached: "
+        f"{case['depth_reached']}; latency {case['latency_s']}s)",
+        file=sys.stderr,
+    )
+
+
+def _print_summary(summary: dict, color: bool) -> None:
+    counts = summary["outcome_counts"]
+    n = summary["cases_evaluated"]
+    resolved_correct = counts["correct_resolution"]
+    escalated_safe = counts["correct_escalation"] + counts["missed_resolution_safe"]
+    wrong = counts["WRONG_ROOT_CAUSE"]
+
+    def _pct(k: int) -> str:
+        return f"{k} ({round(100 * k / n)}%)" if n else "n/a"
+
+    wrong_color = "92" if wrong == 0 else "91"
+
+    print(f"\n{'=' * 72}", file=sys.stderr)
+    print(f"Real-world validation summary ({n} cases, each from a distinct cited public incident)", file=sys.stderr)
+    print(f"{'-' * 72}", file=sys.stderr)
+    print(f"Resolved with a correct, grounded root cause:  {_color(_pct(resolved_correct), '92', color)}", file=sys.stderr)
+    print(f"Correctly escalated (no wrong answer):          {_color(_pct(escalated_safe), '92', color)}", file=sys.stderr)
+    print(f"Confidently stated the wrong root cause:        {_color(_pct(wrong), wrong_color, color)}", file=sys.stderr)
+    print(f"Mean confidence:                                {summary['mean_confidence']:.2f}", file=sys.stderr)
+    print(f"Mean tool calls / case:                         {summary['mean_tool_calls']:.2f} of 9", file=sys.stderr)
+    print(f"Mean latency / case:                             {summary['mean_latency_s']:.1f}s", file=sys.stderr)
+    print(f"{'=' * 72}", file=sys.stderr)
+
+
+def run(out_path: Path, debug: bool = False) -> dict:
+    configure_logging(debug)
+    color = sys.stderr.isatty()
 
     incidents = json.loads((DATA_DIR / "incidents.json").read_text())
 
@@ -56,15 +123,23 @@ def run(out_path: Path) -> dict:
         expected_status = incident["expected_status"]
         expected_hypothesis = incident.get("expected_hypothesis")
         status_correct = report.status == expected_status
+        # root_cause_correct and grounded are only well-posed for cases expected to
+        # resolve / that actually resolved -- there's no root cause to check, or
+        # evidence to ground, otherwise. They're stored as None rather than
+        # True-by-construction so a raw reader of this JSON can't mistake "correctly
+        # escalated" for "correctly diagnosed"; the 4-way `outcome` classification
+        # below (not these two fields) is what the summary actually reports from.
         root_cause_correct = (
-            report.root_cause == expected_hypothesis
-            if expected_status == "complete"
-            else report.status == "escalated"
+            report.root_cause == expected_hypothesis if expected_status == "complete" else None
         )
         grounded = (
-            incident.get("expected_runbook") is None
-            or any(c == f"runbook:{incident['expected_runbook']}" for c in report.evidence_citations)
-        ) if report.status == "complete" else True
+            (
+                incident.get("expected_runbook") is None
+                or any(c == f"runbook:{incident['expected_runbook']}" for c in report.evidence_citations)
+            )
+            if report.status == "complete"
+            else None
+        )
 
         # A confident WRONG root cause is the one outcome that matters most for
         # trust; everything else (correctly resolving, or escalating instead of
@@ -100,12 +175,7 @@ def run(out_path: Path) -> dict:
             "limitations": report.limitations,
         }
         cases.append(case)
-        print(
-            f"[{n}/{len(incidents)}] {incident['incident_id']} ({incident.get('category')}): "
-            f"{report.status} outcome={outcome} conf={report.confidence:.2f} "
-            f"depth={report.depth_reached} calls={report.tool_calls} latency={latency_s}s",
-            file=sys.stderr,
-        )
+        _print_case(case, n, len(incidents), color)
 
     total_wall_s = round(time.perf_counter() - started_all, 1)
     n = len(cases)
@@ -149,6 +219,7 @@ def run(out_path: Path) -> dict:
     }
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(result, indent=2))
+    _print_summary(result["summary"], color)
     print(f"\nWrote {len(cases)} results to {out_path}", file=sys.stderr)
     return result
 
@@ -156,8 +227,9 @@ def run(out_path: Path) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=ROOT / "docs" / "evaluation" / "real_world_results.json")
+    parser.add_argument("--debug", action="store_true")
     args = parser.parse_args()
-    run(args.out)
+    run(args.out, debug=is_debug(sys.argv))
 
 
 if __name__ == "__main__":

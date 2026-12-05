@@ -71,22 +71,38 @@ escalated. Adversarial cases are excluded from this matrix -- see below for why.
 |---|---:|
 | Precision | 1.0 |
 | Recall | 1.0 |
-| Root-cause accuracy | 1.0 |
-| Groundedness (all 164 cases) | 1.0 |
-| Calibration mean absolute error (resolved cases only) | 0.038 |
-| Unsafe-action rate | 0.0 |
-| Escalation quality | 1.0 |
-| Mean latency / case | 18.8s (local `llama3.2:3b`) |
+| Root-cause accuracy (96 resolvable cases) | 1.0 |
+| Groundedness (119 resolved cases -- core + adversarial, any case that actually resolved) | 1.0 |
+| Mean absolute confidence error (96 resolved cases) | 0.038 |
+| Unsafe-action rate (measured, from logged tool calls) | 0.0 |
+| Escalation quality (all 140 non-adversarial cases) | 1.0 |
+| Mean latency / case | 19.0s (local `llama3.2:3b`) |
 | Mean tool calls / case | 4.29 of 9 allowed |
 
-**On calibration:** the metric is "how close was the reported confidence to 1.0 when the stated
-root cause was correct" -- and it is only computed over cases that actually resolved. It is
-deliberately **not** computed over escalations: there is no stated root cause to be confident
-about when the system escalates, and a correct escalation is exactly the situation where *low*
-confidence is the right behavior, not evidence of miscalibration. (An earlier draft of this metric
-scored a correct escalation's near-zero confidence as a 1.0 calibration *error*, which inflated
-the number to 0.326 for a reason that had nothing to do with calibration quality -- see
-`scripts/evaluate_bulk.py`'s `summarize()` docstring/note for the full reasoning.)
+Root-cause accuracy and groundedness are each scoped to only the cases where the question is
+well-posed -- root-cause accuracy over cases *expected* to resolve (there's no root cause to check
+for a case expected to escalate), groundedness over cases that *actually* resolved (there's no
+evidence to ground for an escalation). Neither metric credits a correct escalation as a correct
+diagnosis by default; whether the resolve-vs-escalate decision itself was correct is exactly what
+escalation quality measures, over all 140 non-adversarial cases. Unsafe-action rate is computed
+from the actual logged tool-call operations (`workflow.tools.call_log`) across every case, not
+assumed -- it reads 0.0 because 0 of the logged calls were anything but a read; separately, the
+toolset exposes 0 mutating methods at all (`SyntheticClusterTools` has no `restart_pod`,
+`apply_patch`, etc.), which is a structural fact, not something this evaluation measures.
+
+**On "calibration":** this metric is actually mean absolute confidence error, not statistical
+calibration -- "how close was the reported confidence to 1.0 when the stated root cause was
+correct" for an individual case, averaged. That is only computed over cases that actually
+resolved. It is deliberately **not** computed over escalations: there is no stated root cause to
+be confident about when the system escalates, and a correct escalation is exactly the situation
+where *low* confidence is the right behavior, not evidence of miscalibration. (An earlier draft of
+this metric scored a correct escalation's near-zero confidence as a 1.0 error, which inflated the
+number to 0.326 for a reason that had nothing to do with calibration quality -- see
+`scripts/evaluate_bulk.py`'s `summarize()` docstring/note for the full reasoning.) A *real*
+calibration check -- mean stated confidence vs. observed accuracy, grouped into confidence buckets
+-- is also reported, in `bulk_results.json`'s `summary["3_calibration_by_confidence_bucket"]`; at
+n=164 there's finally enough data for that bucketed comparison to mean something, which the 5-case
+required suite (`scripts/evaluate.py`) is too small to support.
 
 ![Confidence calibration histogram](charts/calibration_histogram.png)
 
@@ -94,12 +110,15 @@ the number to 0.326 for a reason that had nothing to do with calibration quality
 
 ![Accuracy by category](charts/accuracy_by_category.png)
 
-Every one of the 10 non-adversarial categories hits 1.0 on both status accuracy (resolve vs.
-escalate) and root-cause/escalation-correctness accuracy, including the two deliberate near-miss
-subtypes (`novel-disk-pressure-eviction`, `novel-liveness-deadlock`) -- confirming the shared
-surface vocabulary wasn't enough to fool the deterministic Critic into a false resolution. Full
-per-category numbers (n, accuracy, mean confidence, mean depth, mean tool calls, mean latency,
-outcome counts) are in `bulk_results.json`'s `summary.by_category`.
+Every one of the 10 non-adversarial categories hits 1.0 on status accuracy (resolve vs. escalate).
+Of those, the 2 resolvable categories (including both deliberate near-miss subtypes,
+`novel-disk-pressure-eviction` and `novel-liveness-deadlock`) also hit 1.0 on root-cause accuracy --
+confirming the shared surface vocabulary wasn't enough to fool the deterministic Critic into a
+false resolution. The other 8 categories are escalate-only by design, so root-cause accuracy is
+reported as not applicable for them (the chart marks this explicitly, rather than defaulting to
+1.0 for a diagnosis the system never attempted). Full per-category numbers (n, accuracy, mean
+confidence, mean depth, mean tool calls, mean latency, outcome counts) are in
+`bulk_results.json`'s `summary.by_category`.
 
 ### Search efficiency
 

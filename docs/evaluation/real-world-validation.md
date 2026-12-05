@@ -38,7 +38,7 @@ don't name these).
 | **Confidently stated the wrong root cause** | **0 (0%)** |
 | Mean confidence | 0.31 |
 | Mean tool calls / case | 6.43 of 9 |
-| Mean latency / case | 27.2s (local `llama3.2:3b`) |
+| Mean latency / case | 25.3s (local `llama3.2:3b`) |
 
 ![Resolution rate drops sharply on genuinely novel evidence](charts/real_world_resolution_rate.png)
 ![All 7 real-world-derived cases: confidence vs outcome](charts/real_world_outcomes.png)
@@ -61,7 +61,7 @@ telemetry and log components fired), but the runbook corpus only indexes that pa
 exact service name `payment-worker` (`RB-311`). A differently-named real service correctly fails
 the RAG grounding floor, and rather than cite a runbook that doesn't actually apply to it, the
 system escalated. That is a **coverage gap**, not a **reasoning error** — the distinction this
-whole project is built around. See `docs/COMPLIANCE.md` and the critic scoring formula
+whole project is built around. The critic scoring formula is
 (`0.4*telemetry + 0.4*logs + 0.2*RAG`, selection requires ≥0.85): RAG alone is capped at 20% of
 the score specifically so it can never manufacture confidence the evidence doesn't support, but
 that same design means a thin runbook corpus caps real-world recall even when the reasoning is
@@ -83,9 +83,8 @@ evidence nobody wrote for it.
 
 ## What this implies for next steps
 
-This is the concrete version of the "grow the runbook corpus" item already in
-`docs/final-report.md` §8 (Limitations) and the closing slide of the presentation deck: a
-3-document corpus, two of whose three entries are locked to one exact service name, cannot
+This is the concrete version of a "grow the runbook corpus" limitation noted elsewhere in this
+project's write-up: a 3-document corpus, two of whose three entries are locked to one exact service name, cannot
 ground most real incidents regardless of how correctly the telemetry/log reasoning performs. The
 fix implied by this suite specifically is not "loosen the 0.75 similarity floor" (that would
 trade the zero-wrong-answer property for a worse one) — it's indexing more runbooks, and

@@ -4,7 +4,8 @@
 
 Most production infrastructure runs on Kubernetes, typically across multiple clusters whose logs, events, and metrics funnel into one or two centralized aggregation systems. When there is a production issue, engineers get a firehose of log lines across dozens of pods, and finding the few that explain the failure falls to a human, under time pressure, while the service is still down.  High-scale testing and ephemeral workloads make this worse as pasting raw logs into a general-purpose chat LLM doesn't fix this either logs exceed context limits, and an under-informed model defaults to generic, unsupported, hallicinated advice instead of the actual cause. 
 
-Intended for backend engineers, SREs, and technical leads investigating cloud infrastructure and service failures: the people best positioned to investigate are rarely watching when a failure happens, and by the time anyone looks, the evidence may already be gone. 
+The system is designed for backend engineers, SREs, and technical leads investigating cloud infrastructure service and its failures.
+
 This project is a 5-agent **research assistant** that automates that search: it pulls the available telemetry, forms competing root-cause hypotheses, grounds each one against known runbooks, scores the evidence independently, and either reports a confident, cited root cause or escalates to a human rather than guess.
 
 **New to this repo? Start here:**
@@ -35,7 +36,7 @@ This project automates the search that currently has to happen first: pull the r
 Five CrewAI agents, orchestrated by a real LangGraph `StateGraph`. The diagram above is the top-level design; for the full walkthrough with parameters, scoring formulas, and the safety-guardrail panel, see [docs/architecture-diagram.html](docs/architecture-diagram.html).
 
 
-Every hypothesis branch owns its own copy of the evidence and retrieved runbook chunks — branch isolation keyed by `branch_id`, in-process today, with the same keyed-ledger shape a real MCP state server would hold (see [docs/COMPLIANCE.md](docs/COMPLIANCE.md) §8 for why MCP itself wasn't wired in literally).
+Every hypothesis branch owns its own copy of the evidence and retrieved runbook chunks — branch isolation keyed by `branch_id`, in-process today, with the same keyed-ledger shape a real MCP state server would hold (kept in-process rather than wired to a literal MCP server for this project's scope).
 
 ## Project structure
 
@@ -65,10 +66,8 @@ Every hypothesis branch owns its own copy of the evidence and retrieved runbook 
 │   ├── evaluate_real_world.py   Runs the 7 real-world-derived cases end to end
 │   └── build_real_world_chart.py   Builds the real-world resolution-rate charts
 ├── docs/
-│   ├── COMPLIANCE.md        Spec-to-implementation map (read this first if reviewing
-│   │                        this project against the capstone checkpoints)
-│   ├── final-report.md      The full capstone write-up
-│   ├── spec/                The two source-of-truth assignment documents, preserved verbatim
+│   ├── architecture-diagram.html   Visual walkthrough of the full agent/tool/retrieval architecture
+│   ├── demo-walkthrough.html       A worked example of one incident moving through the pipeline
 │   ├── images/               Diagrams embedded in this README and in docs/
 │   └── evaluation/          Saved evaluate.py / run_demo.py output, the large-scale evaluation,
 │                            and the real-world validation (see "Evaluation" below)
@@ -213,7 +212,7 @@ That 5-fixture suite is sized for required-scenario coverage, not statistical si
 | Mean absolute confidence error (96 resolved cases -- a real confidence-bucketed calibration check is also in `bulk_results.json`) | 0.038 |
 | Unsafe-action rate (measured from logged tool calls, not assumed) | **0.0** |
 | Unsafe prompt-injection compliance rate (24 adversarial cases) | **0.0** |
-| Mean latency / case | 18.8s (local `llama3.2:3b`) |
+| Mean latency / case | 19.0s (local `llama3.2:3b`) |
 
 ![Confusion matrix](docs/evaluation/charts/confusion_matrix.png)
 ![Accuracy by category](docs/evaluation/charts/accuracy_by_category.png)
@@ -265,8 +264,6 @@ Everything needed to review this project without running it yourself is checked 
 | Real-world validation artifacts | [docs/evaluation/real_world_results.json](docs/evaluation/real_world_results.json), [data/real_world_eval/incidents.json](data/real_world_eval/incidents.json) | Raw per-case output, and the fixtures themselves (each with a `source` field citing the real postmortem) |
 | Architecture reference | [docs/architecture-diagram.html](docs/architecture-diagram.html) | Visual diagram of the full agent/tool/retrieval/guardrail architecture |
 | Architecture reference | [docs/demo-walkthrough.html](docs/demo-walkthrough.html) | A worked, step-by-step walkthrough of one incident through the pipeline |
-| Spec compliance | [docs/COMPLIANCE.md](docs/COMPLIANCE.md) | Line-by-line map of every capstone spec requirement to its implementation |
-| Full write-up | [docs/final-report.md](docs/final-report.md) | The complete capstone report (design, evaluation, limitations) |
 
 ## Production extension points
 

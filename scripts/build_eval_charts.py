@@ -85,23 +85,36 @@ def chart_confusion_matrix(summary: dict):
 
 
 def chart_by_category(summary: dict):
+    # root_cause_accuracy is None for escalate-only categories: there's no root cause to
+    # check for a case that's expected to escalate (see scripts/evaluate_bulk.py's note).
+    # Those bars are drawn as an explicit "N/A", never as a misleading 0.
     cats = summary["by_category"]
     names = list(cats.keys())
     n = [cats[c]["n"] for c in names]
     status_acc = [cats[c]["status_accuracy"] for c in names]
-    rc_acc = [cats[c]["root_cause_accuracy"] for c in names]
+    rc_acc_raw = [cats[c]["root_cause_accuracy"] for c in names]
+    rc_acc = [v if v is not None else 0.0 for v in rc_acc_raw]
     display_names = [f"{c}\n(n={k})" for c, k in zip(names, n)]
 
     order = sorted(range(len(names)), key=lambda i: names[i])
     display_names = [display_names[i] for i in order]
     status_acc = [status_acc[i] for i in order]
     rc_acc = [rc_acc[i] for i in order]
+    rc_acc_raw = [rc_acc_raw[i] for i in order]
 
     x = np.arange(len(display_names))
     width = 0.38
     fig, ax = plt.subplots(figsize=(13, 5.6))
     ax.bar(x - width / 2, status_acc, width, label="Status accuracy\n(resolve vs. escalate)", color=COLOR_TN)
-    ax.bar(x + width / 2, rc_acc, width, label="Root-cause / escalation-\ncorrectness accuracy", color=COLOR_TP)
+    rc_bars = ax.bar(x + width / 2, rc_acc, width, label="Root-cause accuracy\n(resolvable categories only)", color=COLOR_TP)
+    for bar, raw in zip(rc_bars, rc_acc_raw):
+        if raw is None:
+            bar.set_hatch("//")
+            bar.set_alpha(0.25)
+            ax.text(
+                bar.get_x() + bar.get_width() / 2, 0.05, "N/A\n(escalate-\nonly)",
+                ha="center", va="bottom", fontsize=6.3, color="#444444",
+            )
     ax.set_ylim(0, 1.15)
     ax.set_ylabel("Accuracy")
     ax.set_xticks(x, display_names, rotation=35, ha="right", fontsize=8.5)
