@@ -37,27 +37,33 @@ INCIDENT_IDS = (
 def _print_report(report: InvestigationReport, threshold: float, index: int, total: int, color: bool) -> None:
     resolved = report.status == "complete"
     status_label = "RESOLVED" if resolved else "ESCALATED"
-    status_color = "92" if resolved else "93"  # green / yellow
+    status_color = "1;92" if resolved else "1;93"  # bold green / bold yellow
     conf_color = "92" if report.confidence >= threshold else "91"  # green / red
     comparison = ">=" if report.confidence >= threshold else "<"
+    header_color = "1;96" if resolved else "1;33"  # bold cyan / bold amber, matches the verdict
+    label = lambda text: _color(text, "1", color)  # noqa: E731 -- bold field labels
 
-    print(f"\n{'=' * 72}")
-    print(f"Synthetic incident {index}/{total}: {report.incident_id}")
-    print(f"{'-' * 72}")
-    print(f"Issue:          {report.summary}")
+    print(f"\n{_color('=' * 72, header_color, color)}")
+    print(_color(f"Synthetic incident {index}/{total}: {report.incident_id}", header_color, color))
+    print(_color("-" * 72, header_color, color))
+    print(f"{label('Issue:')}          {report.summary}")
     print(
-        f"Status:         {_color(status_label, status_color, color)}   "
+        f"{label('Status:')}         {_color(status_label, status_color, color)}   "
         f"(confidence {_color(f'{report.confidence:.2f}', conf_color, color)} "
         f"{comparison} {threshold:.2f} resolve threshold)"
     )
     if report.root_cause:
-        print(f"Root cause:     {report.root_cause}")
-    print(f"Recommendation: {report.remediation}")
+        print(f"{label('Root cause:')}     {_color(report.root_cause, '95', color)}")
+    print(f"{label('Recommendation:')} {_color(report.remediation, '94', color)}")
     if report.evidence_citations:
-        print(f"Cited evidence: {', '.join(report.evidence_citations)}")
+        print(f"{label('Cited evidence:')} {_color(', '.join(report.evidence_citations), '2', color)}")
     if report.limitations:
-        print(f"Limitations:    {'; '.join(report.limitations)}")
-    print(f"(tool calls used: {report.tool_calls} of 9 allowed; search depth reached: {report.depth_reached})")
+        print(f"{label('Limitations:')}    {_color('; '.join(report.limitations), '2;93', color)}")
+    print(_color(
+        f"(tool calls used: {report.tool_calls} of 9 allowed; search depth reached: {report.depth_reached})",
+        "2",
+        color,
+    ))
 
 
 def main() -> None:

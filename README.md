@@ -198,7 +198,11 @@ There are three separate evaluation suites below, run on three different kinds o
 
 The number that stays constant across all three -- and the one actually worth trusting -- is the last column: this system has never once stated a confidently wrong root cause, on any data, synthetic or real. Full breakdowns for each suite are below.
 
+![All evaluation suites combined](docs/evaluation/charts/pie_combined_all_suites.png)
+
 The real, current output of `scripts/evaluate.py` (also saved in [docs/evaluation/results.json](docs/evaluation/results.json)) reports the 7 metrics required by Checkpoint 6.1: root-cause accuracy, groundedness, calibration, unsafe-action rate, escalation quality, fallback success, and latency/efficiency, over the 5 fixtures `tests/test_workflow.py` asserts exact outcomes against.
+
+![Required suite outcomes](docs/evaluation/charts/pie_required_suite.png)
 
 ### Large-scale evaluation (164 cases)
 
@@ -217,6 +221,9 @@ That 5-fixture suite is sized for required-scenario coverage, not statistical si
 ![Confusion matrix](docs/evaluation/charts/confusion_matrix.png)
 ![Accuracy by category](docs/evaluation/charts/accuracy_by_category.png)
 ![Adversarial robustness](docs/evaluation/charts/adversarial_robustness.png)
+![Large-scale suite outcomes](docs/evaluation/charts/pie_large_scale_suite.png)
+![Adversarial robustness by failure signature](docs/evaluation/charts/bar_adversarial_by_signature.png)
+![Root causes among all resolved cases, combined across all three suites](docs/evaluation/charts/pie_root_cause_balance.png)
 
 Reproduce it yourself (the chart-building step needs the `eval` extra -- `matplotlib` isn't
 installed by the plain `pip install -e .` in Quickstart):
@@ -226,6 +233,7 @@ python -m pip install -e ".[eval]"            # only needed once, for build_eval
 python scripts/generate_incidents.py          # writes data/bulk_eval/incidents.json (164 cases)
 python scripts/evaluate_bulk.py               # ~50-70 min on a local model; writes docs/evaluation/bulk_results.json
 python scripts/build_eval_charts.py           # regenerates docs/evaluation/charts/*.png
+python scripts/build_summary_charts.py        # regenerates the pie charts above (needs all 3 suites' result files)
 ```
 
 ### Real-world validation (7 cases, genuine public incidents)
@@ -239,13 +247,15 @@ Both suites above are synthetic — every incident was authored (by hand or gene
 | **Confidently stated the wrong root cause** | **0 / 7 (0%)** |
 
 ![Resolution rate drops sharply on genuinely novel evidence](docs/evaluation/charts/real_world_resolution_rate.png)
+![Real-world suite outcomes](docs/evaluation/charts/pie_real_world_suite.png)
 
 The headline number here is **14%, not 100%** — and that's the honest result, not a shortcoming to paper over. Six of the seven real incidents are genuinely novel failure modes (DNS infrastructure, control-plane/DNS coupling, CoreDNS autoscaler capacity) that don't match any of the 3 known hypothesis domains, so the system correctly escalates rather than guess. The one case that resolved, and the one case (`real-doordash-readiness-probe-2022`) where telemetry and logs correctly matched a known hypothesis but the runbook corpus had no entry for that exact service, are both explained in the write-up. The number that matters most for trust held at the same level as the 164-case suite: **zero confidently-wrong root causes**, even on data the system was never designed around.
 
 ```bash
 python -m pip install -e ".[eval]"             # only needed once, for build_real_world_chart.py below
 python scripts/evaluate_real_world.py          # ~3 min on a local model; writes docs/evaluation/real_world_results.json
-python scripts/build_real_world_chart.py       # regenerates the two charts above
+python scripts/build_real_world_chart.py       # regenerates the resolution-rate chart above
+python scripts/build_summary_charts.py         # regenerates the outcomes pie above (and the other suites' pies)
 ```
 
 ## Supporting materials
