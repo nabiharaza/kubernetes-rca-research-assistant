@@ -9,6 +9,7 @@ The system is designed for backend engineers, SREs, and technical leads investig
 This project is a 5-agent **research assistant** that automates that search: it pulls the available telemetry, forms competing root-cause hypotheses, grounds each one against known runbooks, scores the evidence independently, and either reports a confident, cited root cause or escalates to a human rather than guess.
 
 **New to this repo? Start here:**
+- [Presentation demo (video)](https://youtu.be/MSQzh1mKtdQ) -- a walkthrough of the system and a live run, narrated
 - [docs/architecture-diagram.html](docs/architecture-diagram.html) -- a visual walkthrough of the full agent/tool/retrieval architecture (open it in a browser)
 - [docs/demo-walkthrough.html](docs/demo-walkthrough.html) -- a worked example of one incident moving through the whole pipeline, with real intermediate output
 - [Quickstart](#quickstart-run-this-in-5-minutes) below -- the fastest path to a working run
