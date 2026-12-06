@@ -10,8 +10,6 @@ This project is a 5-agent **research assistant** that automates that search: it 
 
 **New to this repo? Start here:**
 - [Presentation demo (video)](https://youtu.be/MSQzh1mKtdQ) -- a walkthrough of the system and a live run, narrated
-- [docs/architecture-diagram.html](docs/architecture-diagram.html) -- a visual walkthrough of the full agent/tool/retrieval architecture (open it in a browser)
-- [docs/demo-walkthrough.html](docs/demo-walkthrough.html) -- a worked example of one incident moving through the whole pipeline, with real intermediate output
 - [Quickstart](#quickstart-run-this-in-5-minutes) below -- the fastest path to a working run
 
 ## Who this is for
@@ -273,8 +271,7 @@ Everything needed to review this project without running it yourself is checked 
 | Large-scale evaluation artifacts | [docs/evaluation/bulk_results.json](docs/evaluation/bulk_results.json) | Raw per-case + summary output of `python scripts/evaluate_bulk.py` |
 | Real-world validation | [docs/evaluation/real-world-validation.md](docs/evaluation/real-world-validation.md) | 7 cases adapted from genuine, cited public incident postmortems -- an honest test against data nobody wrote to fit this system's runbook corpus |
 | Real-world validation artifacts | [docs/evaluation/real_world_results.json](docs/evaluation/real_world_results.json), [data/real_world_eval/incidents.json](data/real_world_eval/incidents.json) | Raw per-case output, and the fixtures themselves (each with a `source` field citing the real postmortem) |
-| Architecture reference | [docs/architecture-diagram.html](docs/architecture-diagram.html) | Visual diagram of the full agent/tool/retrieval/guardrail architecture |
-| Architecture reference | [docs/demo-walkthrough.html](docs/demo-walkthrough.html) | A worked, step-by-step walkthrough of one incident through the pipeline |
+| A worked, step-by-step walkthrough of one incident through the pipeline |
 
 ## Production extension points
 
